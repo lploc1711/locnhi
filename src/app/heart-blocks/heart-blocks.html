@@ -1,18 +1,28 @@
-<app-member-layout [focusMode]="!!room()?.guest">
-  <div class="heart-game" [class.playing]="!!room()?.guest">
-    @if (room()?.guest) {
+<app-member-layout [focusMode]="playing()">
+  <div class="heart-game" [class.playing]="playing()">
+    @if (playing()) {
       <section class="match" aria-label="Ván Block Blast">
         <div class="match-bar">
-          <button type="button" class="quiet" (click)="exit()" aria-label="Về phòng chơi">← <span>Phòng</span></button>
-          <span class="round">Ván {{ room()?.round }}</span>
+          <button type="button" class="quiet" (click)="exit()" [attr.aria-label]="solo() ? 'Về sảnh' : 'Về phòng chơi'">← <span>{{ solo() ? 'Sảnh' : 'Phòng' }}</span></button>
+          <span class="round">{{ solo() ? 'Chơi một mình' : 'Ván ' + room()?.round }}</span>
           @if (!outcome() && !own()?.out) {
-            <button type="button" class="quiet" (click)="confirmForfeit.set(true)" [disabled]="saving() || !online()">Dừng ván</button>
+            @if (solo()) {
+              <button type="button" class="quiet" (click)="requestSoloRestart()">Chơi lại</button>
+            } @else {
+              <button type="button" class="quiet" (click)="confirmForfeit.set(true)" [disabled]="saving() || !online()">Dừng ván</button>
+            }
           } @else { <span class="match-spacer"></span> }
         </div>
         <div class="scores" aria-live="polite" aria-atomic="true">
-          <div class="score own-score"><span>Bạn</span><strong>{{ own()?.score ?? '—' }}</strong></div>
-          <span class="score-heart" aria-hidden="true">♥</span>
-          <div class="score other-score"><span>Người ấy</span><strong>{{ other()?.score ?? '—' }}</strong></div>
+          @if (solo()) {
+            <div class="score own-score"><span>Điểm</span><strong>{{ own()?.score ?? 0 }}</strong></div>
+            <span class="score-heart" aria-hidden="true">♥</span>
+            <div class="score other-score"><span>Kỷ lục</span><strong>{{ soloBest() }}</strong></div>
+          } @else {
+            <div class="score own-score"><span>Bạn</span><strong>{{ own()?.score ?? '—' }}</strong></div>
+            <span class="score-heart" aria-hidden="true">♥</span>
+            <div class="score other-score"><span>Người ấy</span><strong>{{ other()?.score ?? '—' }}</strong></div>
+          }
         </div>
         @if (own(); as game) {
           <div class="board" #arena role="group" aria-label="Bàn chơi của bạn" (pointerleave)="hover.set(null)">
@@ -49,37 +59,61 @@
             </div>
           }
         }
-        @if (!online()) { <p class="status" role="status">Đang kết nối lại…</p> }
-        @if (!own() || !other()) { <p class="status" role="alert">Dữ liệu ván chơi không hợp lệ.</p> }
+        @if (!solo()) {
+          @if (!online()) { <p class="status" role="status">Đang kết nối lại…</p> }
+          @if (!own() || !other()) { <p class="status" role="alert">Dữ liệu ván chơi không hợp lệ.</p> }
+        }
         @if (confirmForfeit()) {
-          <div class="result panel" role="alertdialog" aria-label="Xác nhận dừng ván">
-            <strong>Dừng ván này?</strong>
-            <p>Người ấy sẽ thắng ván hiện tại.</p>
-            <div class="actions">
-              <button type="button" class="quiet" (click)="confirmForfeit.set(false)">Chơi tiếp</button>
-              <button type="button" class="primary" (click)="forfeit()" [disabled]="saving() || !online()">Dừng ván</button>
+          @if (solo()) {
+            <div class="result panel" role="alertdialog" aria-label="Xác nhận chơi lại">
+              <strong>Chơi lại từ đầu?</strong>
+              <p>Điểm ván hiện tại sẽ được đặt lại.</p>
+              <div class="actions">
+                <button type="button" class="quiet" (click)="confirmForfeit.set(false)">Chơi tiếp</button>
+                <button type="button" class="primary" (click)="startSolo()">Chơi lại</button>
+              </div>
             </div>
-          </div>
+          } @else {
+            <div class="result panel" role="alertdialog" aria-label="Xác nhận dừng ván">
+              <strong>Dừng ván này?</strong>
+              <p>Người ấy sẽ thắng ván hiện tại.</p>
+              <div class="actions">
+                <button type="button" class="quiet" (click)="confirmForfeit.set(false)">Chơi tiếp</button>
+                <button type="button" class="primary" (click)="forfeit()" [disabled]="saving() || !online()">Dừng ván</button>
+              </div>
+            </div>
+          }
         } @else if (outcome() || own()?.out) {
-          <div class="result panel">
-            @if (outcome(); as end) {
-              <strong>{{ end === 'win' ? 'Bạn thắng! ♥' : end === 'loss' ? 'Người ấy thắng! ♥' : 'Hòa nhau! ♥' }}</strong>
-            } @else {
-              <p role="status">Bạn đã hết nước đi. Người ấy vẫn có thể chơi tiếp.</p>
-            }
-            @if (room()!.round >= 20) {
-              @if (outcome()) {
-                <p>Phòng đã chơi đủ 20 ván.</p>
-                <button type="button" class="primary" (click)="exit()">Về sảnh</button>
+          @if (solo()) {
+            <div class="result panel">
+              <strong>{{ soloNewRecord() ? 'Kỷ lục mới! ♥' : 'Hết nước đi rồi! ♥' }}</strong>
+              <p>Điểm: {{ own()?.score ?? 0 }} · Đã xóa {{ own()?.lines ?? 0 }} hàng/cột</p>
+              <div class="actions">
+                <button type="button" class="primary" (click)="startSolo()">Chơi lại</button>
+                <button type="button" class="quiet" (click)="exit()">Về sảnh</button>
+              </div>
+            </div>
+          } @else {
+            <div class="result panel">
+              @if (outcome(); as end) {
+                <strong>{{ end === 'win' ? 'Bạn thắng! ♥' : end === 'loss' ? 'Người ấy thắng! ♥' : 'Hòa nhau! ♥' }}</strong>
+              } @else {
+                <p role="status">Bạn đã hết nước đi. Người ấy vẫn có thể chơi tiếp.</p>
               }
-            } @else {
-              <button type="button" class="primary" (click)="playAgain()"
-                [disabled]="saving() || !online() || (ready() && !otherReady())">
-                {{ ready() && !otherReady() ? 'Đang đợi người ấy…' : 'Tái đấu' }}
-              </button>
-              @if (otherReady() && !ready()) { <p role="status">Người ấy muốn tái đấu.</p> }
-            }
-          </div>
+              @if (room()!.round >= 20) {
+                @if (outcome()) {
+                  <p>Phòng đã chơi đủ 20 ván.</p>
+                  <button type="button" class="primary" (click)="exit()">Về sảnh</button>
+                }
+              } @else {
+                <button type="button" class="primary" (click)="playAgain()"
+                  [disabled]="saving() || !online() || (ready() && !otherReady())">
+                  {{ ready() && !otherReady() ? 'Đang đợi người ấy…' : 'Tái đấu' }}
+                </button>
+                @if (otherReady() && !ready()) { <p role="status">Người ấy muốn tái đấu.</p> }
+              }
+            </div>
+          }
         } @else {
           <p class="status" role="status">{{ notice() || 'Kéo khối hoặc chạm vào khối rồi chọn một ô.' }}</p>
         }
@@ -98,8 +132,11 @@
           </div>
           <p class="status" role="status">{{ notice() || 'Đang đợi người ấy…' }}</p>
         } @else {
-          <p>Hai người, hai bàn. Xếp khối, xóa hàng hoặc cột và xem ai ghi nhiều điểm hơn.</p>
-          <button type="button" class="primary" (click)="create()" [disabled]="busy() || !online()">Tạo phòng</button>
+          <p>Chơi một mình để phá kỷ lục, hoặc tạo phòng so điểm cùng người ấy.</p>
+          <div class="actions">
+            <button type="button" class="primary" (click)="startSolo()">Chơi một mình</button>
+            <button type="button" class="quiet join-button" (click)="create()" [disabled]="busy() || !online()">Tạo phòng 2 người</button>
+          </div>
           <form class="join" (ngSubmit)="join()">
             <label for="room-code">Mã phòng của người ấy</label>
             <div>

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { MemberLayout } from '../shared/member-layout/member-layout';
-import { Piece, ROOM_CODE, SIZE, fits, moveCode, play, replay, result } from './blocks';
+import { Game, Piece, ROOM_CODE, SIZE, fits, moveCode, play, replay, result, start } from './blocks';
 import { Room, RoomService } from './room.service';
 
 interface Drag {
@@ -30,6 +30,7 @@ export class HeartBlocks {
   private stopWatching?: () => void;
   private generation = 0;
   private drag?: Drag;
+  private soloStartBest = 0;
 
   protected readonly size = SIZE;
   protected readonly room = signal<Room | null>(null);
@@ -44,6 +45,13 @@ export class HeartBlocks {
   protected readonly hover = signal<{x: number; y: number} | null>(null);
   protected readonly keyboardCell = signal(0);
   protected readonly confirmForfeit = signal(false);
+  protected readonly solo = signal(false);
+  private readonly soloSeed = signal('');
+  private readonly soloGame = signal<Game | null>(null);
+  protected readonly soloBest = signal(0);
+  protected readonly soloNewRecord = computed(() =>
+    this.solo() && (this.soloGame()?.score ?? 0) > 0 && (this.soloGame()?.score ?? 0) > this.soloStartBest);
+  protected readonly playing = computed(() => this.solo() || !!this.room()?.guest);
   protected readonly uid = computed(() => this.auth.user()?.uid ?? '');
   protected readonly otherId = computed(() => {
     const room = this.room();
@@ -52,19 +60,26 @@ export class HeartBlocks {
   protected readonly match = computed(() => this.room()?.matches?.[this.room()!.round]);
   protected readonly seed = computed(() => `${this.code()}:${this.room()?.round ?? 1}`);
   protected readonly ownLog = computed(() => this.match()?.logs?.[this.uid()] ?? '');
-  protected readonly own = computed(() => replay(this.seed(), this.ownLog()));
+  protected readonly own = computed(() =>
+    this.solo() ? this.soloGame() : replay(this.seed(), this.ownLog()));
   protected readonly other = computed(() =>
     replay(this.seed(), this.match()?.logs?.[this.otherId()] ?? ''));
   protected readonly outcome = computed(() => {
+    if (this.solo()) return null;
     const own = this.own();
     const other = this.other();
     return own && other ? result(own, other) : null;
   });
   protected readonly ready = computed(() => this.match()?.ready?.[this.uid()] === true);
   protected readonly otherReady = computed(() => this.match()?.ready?.[this.otherId()] === true);
-  protected readonly canPlay = computed(() =>
-    !!(this.room()?.guest && this.online() && !this.saving() && !this.outcome() &&
-      this.own() && this.other() && !this.own()!.out && !this.confirmForfeit()));
+  protected readonly canPlay = computed(() => {
+    if (this.solo()) {
+      const game = this.soloGame();
+      return !!(game && !game.out && !this.confirmForfeit());
+    }
+    return !!(this.room()?.guest && this.online() && !this.saving() && !this.outcome() &&
+      this.own() && this.other() && !this.own()!.out && !this.confirmForfeit());
+  });
   protected readonly highlight = computed(() => {
     const point = this.hover();
     const slot = this.selected();
@@ -133,7 +148,61 @@ export class HeartBlocks {
     this.busy.set(false);
     this.saving.set(false);
     this.confirmForfeit.set(false);
+    this.solo.set(false);
+    this.soloSeed.set('');
+    this.soloGame.set(null);
+    this.soloStartBest = 0;
     this.clearSelection();
+  }
+
+  protected startSolo() {
+    this.resetView();
+    this.error.set('');
+    this.notice.set('');
+    this.confirmForfeit.set(false);
+    this.keyboardCell.set(0);
+    const best = this.readSoloBest();
+    this.soloBest.set(best);
+    this.soloStartBest = best;
+    const seed = this.randomSeed();
+    this.soloSeed.set(seed);
+    this.soloGame.set(start(seed));
+    this.solo.set(true);
+  }
+
+  protected requestSoloRestart() {
+    if ((this.soloGame()?.moves ?? 0) === 0) {
+      this.startSolo();
+      return;
+    }
+    this.confirmForfeit.set(true);
+  }
+
+  private bestStorageKey() {
+    return `locnhi:block-blast:best:${this.uid() || 'guest'}`;
+  }
+
+  private readSoloBest() {
+    try {
+      const value = Number(localStorage.getItem(this.bestStorageKey()));
+      return Number.isInteger(value) && value > 0 ? value : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  private writeSoloBest(score: number) {
+    try {
+      localStorage.setItem(this.bestStorageKey(), String(score));
+    } catch {
+      // Ignore storage failures in restricted browsers.
+    }
+  }
+
+  private randomSeed() {
+    const hex = Array.from(crypto.getRandomValues(new Uint8Array(12)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
+    return `solo:${hex}`;
   }
 
   private async open(code: string) {
@@ -192,6 +261,10 @@ export class HeartBlocks {
   protected exit() {
     this.error.set('');
     this.notice.set('');
+    if (this.solo()) {
+      this.resetView();
+      return;
+    }
     void this.navigate(null);
   }
 
@@ -271,6 +344,23 @@ export class HeartBlocks {
     const game = this.own();
     const slot = this.selected();
     if (!game || slot === null || !this.canPlay()) return;
+    if (this.solo()) {
+      const next = play(game, this.soloSeed(), slot, x, y);
+      if (!next) {
+        this.notice.set('Khối này chưa vừa. Thử ô khác nhé.');
+        return;
+      }
+      this.soloGame.set(next);
+      if (next.score > this.soloBest()) {
+        this.soloBest.set(next.score);
+        this.writeSoloBest(next.score);
+      }
+      this.clearSelection();
+      this.confirmForfeit.set(false);
+      const cleared = next.lines - game.lines;
+      this.notice.set(cleared ? `Đã xóa ${cleared} hàng hoặc cột!` : '');
+      return;
+    }
     const next = play(game, this.seed(), slot, x, y);
     if (!next) {
       this.notice.set('Khối này chưa vừa. Thử ô khác nhé.');

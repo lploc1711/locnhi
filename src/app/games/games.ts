@@ -16,7 +16,7 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
           </span>
           <span class="game-copy">
             <strong>Block Blast</strong>
-            <span>Xếp khối và so điểm cùng người ấy.</span>
+            <span>Xếp khối một mình hoặc so điểm cùng người ấy.</span>
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
