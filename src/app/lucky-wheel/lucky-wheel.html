@@ -1,0 +1,147 @@
+<app-member-layout>
+  <section class="lucky-wheel" aria-labelledby="wheel-title">
+    <header class="top-bar">
+      <a class="back-link" routerLink="/games">← Games</a>
+      <div>
+        <h1 id="wheel-title">Lucky Wheel</h1>
+        <p class="subtitle">Vòng quay may mắn — cùng chọn nhanh cho hôm nay.</p>
+      </div>
+    </header>
+
+    <div class="wheel-layout">
+      <div class="stage panel">
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <svg
+            class="wheel"
+            viewBox="0 0 300 300"
+            [class.instant]="reducedMotion()"
+            [style.transform]="'rotate(' + rotation() + 'deg)'"
+            role="img"
+            aria-label="Vòng quay các lựa chọn"
+          >
+            @for (slice of slices(); track slice.index) {
+              <path [attr.d]="slice.path" [attr.fill]="slice.color" stroke="#fff9fc" stroke-width="2" />
+              <text
+                [attr.x]="slice.textX"
+                [attr.y]="slice.textY"
+                [attr.transform]="'rotate(' + slice.textAngle + ' ' + slice.textX + ' ' + slice.textY + ')'"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {{ slice.shortLabel }}
+              </text>
+            }
+          </svg>
+          <button
+            type="button"
+            class="hub"
+            (click)="spin()"
+            [disabled]="!canSpin()"
+            aria-label="Quay vòng"
+          >
+            ♥
+          </button>
+        </div>
+
+        <button type="button" class="primary spin-btn" (click)="spin()" [disabled]="!canSpin()">
+          {{ spinning() ? 'Đang quay…' : 'Quay ngay' }}
+        </button>
+
+        @if (winner(); as result) {
+          <div class="winner" role="status" aria-live="polite">
+            <span>Kết quả</span>
+            <strong>{{ result }}</strong>
+          </div>
+        }
+        @if (notice()) {
+          <p class="notice" role="status">{{ notice() }}</p>
+        }
+      </div>
+
+      <aside class="controls panel" aria-label="Tùy chỉnh vòng quay">
+        <h2>Chủ đề gợi ý</h2>
+        <div class="presets">
+          @for (preset of presets; track preset.id) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="presetId() === preset.id"
+              [disabled]="spinning()"
+              (click)="selectPreset(preset.id)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+
+        <form class="add-form" (ngSubmit)="addItem()">
+          <label for="new-option">Lựa chọn ({{ items().length }}/{{ maxItems }})</label>
+          <div class="add-row">
+            <input
+              id="new-option"
+              name="newOption"
+              type="text"
+              [maxlength]="maxLabelLength"
+              [ngModel]="newItem()"
+              (ngModelChange)="newItem.set($event)"
+              [disabled]="spinning()"
+              placeholder="Thêm lựa chọn mới…"
+            />
+            <button type="submit" class="quiet" [disabled]="spinning() || items().length >= maxItems">
+              Thêm
+            </button>
+          </div>
+        </form>
+
+        <ul class="option-list">
+          @for (item of items(); track $index) {
+            <li>
+              <span class="dot" [style.background]="slices()[$index]?.color" aria-hidden="true"></span>
+              <span class="option-text">{{ item }}</span>
+              <button
+                type="button"
+                class="remove"
+                (click)="removeItem($index)"
+                [disabled]="spinning() || items().length <= minItems"
+                [attr.aria-label]="'Xóa ' + item"
+              >
+                ×
+              </button>
+            </li>
+          }
+        </ul>
+
+        <label class="toggle">
+          <input
+            type="checkbox"
+            [checked]="removeWinner()"
+            [disabled]="spinning()"
+            (change)="toggleRemoveWinner($any($event.target).checked)"
+          />
+          <span>Xóa ô đã trúng sau khi quay</span>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="quiet" (click)="shuffle()" [disabled]="spinning()">
+            Trộn đều
+          </button>
+          <button type="button" class="quiet" (click)="resetPreset()" [disabled]="spinning()">
+            Đặt lại
+          </button>
+        </div>
+
+        @if (history().length) {
+          <div class="history">
+            <h3>Vừa quay</h3>
+            <ul>
+              @for (entry of history(); track $index) {
+                <li>{{ entry }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </aside>
+    </div>
+  </section>
+</app-member-layout>

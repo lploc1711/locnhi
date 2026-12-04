@@ -17,4 +17,8 @@ export const gamesRoutes: Routes = [
     path: 'block-blast',
     loadChildren: () => import('../heart-blocks/heart-blocks.routes').then(m => m.heartBlocksRoutes),
   },
+  {
+    path: 'lucky-wheel',
+    loadChildren: () => import('../lucky-wheel/lucky-wheel.routes').then(m => m.luckyWheelRoutes),
+  },
 ];

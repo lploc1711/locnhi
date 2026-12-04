@@ -28,6 +28,14 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
+        <a class="game-card wheel-card" routerLink="/games/lucky-wheel">
+          <span class="wheel-icon" aria-hidden="true"><i></i></span>
+          <span class="game-copy">
+            <strong>Lucky Wheel</strong>
+            <span>Quay vòng chọn món ăn, hẹn hò hoặc thử thách cùng nhau.</span>
+            <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </section>
     </app-member-layout>
   `,
@@ -41,10 +49,19 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
       color: #40243c; background: #fff7fb; text-decoration: none;
       box-shadow: 0 8px 22px #54264410;
     }
-    .party-card { margin-top: 14px; }
+    .party-card, .wheel-card { margin-top: 14px; }
     .party-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; color: #82395f; background: #f2dce8; font-size: clamp(2rem, 7vw, 3rem);
+    }
+    .wheel-icon {
+      display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
+      border-radius: 12px; background: #f9eaf2;
+    }
+    .wheel-icon i {
+      width: 68%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff;
+      box-shadow: 0 3px 10px #54264422;
+      background: conic-gradient(#ef88ae 0 25%, #b89bea 25% 50%, #f5b37d 50% 75%, #78c8b5 75% 100%);
     }
     .game-card:hover { border-color: #ba6f97; }
     .game-card:focus-visible { outline: 3px solid #8851b3; outline-offset: 4px; }
