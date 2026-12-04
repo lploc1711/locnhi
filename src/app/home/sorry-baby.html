@@ -1,0 +1,71 @@
+<div class="ambient" aria-hidden="true">
+  <span>♡</span><span>♡</span><span>♡</span><span>♡</span>
+</div>
+<main>
+  <header>
+    <p class="eyebrow">TỪ ANH, GỬI ĐẾN EM</p>
+    <h1>Gửi Baby,<br /><em>một lời xin lỗi</em></h1>
+    <p class="intro">Có những điều anh muốn nói với em,<br />bằng tất cả sự chân thành.</p>
+  </header>
+  <section class="correspondence" [class.opened]="opened()" aria-label="Lá thư dành cho Baby">
+    <div class="envelope" aria-hidden="true">
+      <div class="envelope-back"></div>
+      <div class="paper-peek"><span>Gửi Baby yêu thương</span><i></i><i></i></div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="seal">♥</div>
+      <span class="envelope-note">Dành riêng cho em</span>
+    </div>
+    <button
+      id="open-letter"
+      class="primary"
+      (click)="openLetter()"
+      [attr.aria-expanded]="opened()"
+      aria-controls="letter"
+    >
+      Mở thư của anh <span aria-hidden="true">♡</span>
+    </button>
+    <article
+      #letter
+      id="letter"
+      class="letter"
+      [hidden]="!revealed()"
+      aria-labelledby="salutation"
+      tabindex="-1"
+    >
+      <div class="letter-ornament" aria-hidden="true">♡</div>
+      <h2 id="salutation">Baby à,</h2>
+      <p>
+        Anh xin lỗi vì đã làm em buồn. Anh không muốn dùng những lời thật đẹp để bỏ qua cảm xúc của
+        em. Anh muốn lắng nghe và hiểu điều em cần.
+      </p>
+      <p>
+        Em không cần phải trả lời hay tha thứ ngay. Khi em sẵn sàng, anh mong mình có thể nói chuyện
+        thật lòng với nhau.
+      </p>
+      <p>Em rất quan trọng với anh.</p>
+      <p class="signature">Thương em,<br /><em>Anh.</em></p>
+      <div class="letter-end" aria-hidden="true"><span></span>♡<span></span></div>
+      <button id="hug" class="hug" (click)="sendHug()">
+        Một cái ôm dành cho em <span aria-hidden="true">♡</span>
+      </button>
+      <p id="hug-message" class="hug-message" role="status" aria-live="polite">
+        {{ hugged() ? 'Khi em sẵn sàng, anh vẫn ở đây.' : '' }}
+      </p>
+    </article>
+  </section>
+  <footer>Một lá thư nhỏ, với thật nhiều thương yêu.<span aria-hidden="true">♡</span></footer>
+</main>
+<div id="hearts" aria-hidden="true">
+  @for (heart of hearts(); track heart.id) {
+    <span
+      class="floating-heart"
+      [style.left.%]="heart.left"
+      [style.--size]="heart.size + 'px'"
+      [style.--sway]="heart.sway + 'px'"
+      [style.animation-delay]="heart.delay + 's'"
+      (animationend)="removeHeart(heart.id)"
+      >{{ heart.symbol }}</span
+    >
+  }
+</div>

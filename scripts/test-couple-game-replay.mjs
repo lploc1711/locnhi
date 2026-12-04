@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { replay, roomView } from '../src/app/couple-party/engine/replay.js';
 import { puzzles, seededRandom } from '../src/app/couple-party/engine/puzzles.js';
+import { questions } from '../src/app/couple-party/engine/questions.js';
+import bank from '../src/app/couple-party/engine/questions.json' with { type: 'json' };
 
 const code = '1234567890abcdef1234567890abcdef';
 const host = { uid: 'host', name: 'Host' };
@@ -78,4 +81,69 @@ test('all six puzzle types can generate unfinished boards', () => {
       assert.ok(puzzle.progress(board) < puzzle.target(board));
     }
   }
+});
+
+test('question bank has 100 valid bilingual questions across 10 categories', () => {
+  const expectedCategories = [
+    'habits', 'love', 'memories', 'emotions', 'funny',
+    'future', 'communication', 'romance', 'dates', 'whatif',
+  ];
+  assert.equal(bank.length, 100);
+
+  const ids = new Set();
+  const counts = new Map();
+  const isLocalizedPair = pair =>
+    Array.isArray(pair) && pair.length === 2 &&
+    pair.every(value => typeof value === 'string' && value.trim().length > 0);
+
+  for (const entry of bank) {
+    assert.equal(typeof entry.id, 'string');
+    assert.ok(entry.id.trim().length > 0);
+    assert.ok(!ids.has(entry.id), `Duplicate question id: ${entry.id}`);
+    ids.add(entry.id);
+
+    assert.ok(expectedCategories.includes(entry.category), `Unexpected category: ${entry.category}`);
+    counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
+
+    assert.ok(isLocalizedPair(entry.prompt), `Invalid prompt on ${entry.id}`);
+    assert.ok(Array.isArray(entry.choices) && entry.choices.length === 4, `Expected 4 choices on ${entry.id}`);
+    const enChoices = new Set();
+    const viChoices = new Set();
+    for (const choice of entry.choices) {
+      assert.ok(isLocalizedPair(choice), `Invalid choice on ${entry.id}`);
+      enChoices.add(choice[0].trim());
+      viChoices.add(choice[1].trim());
+    }
+    assert.equal(enChoices.size, 4, `Duplicate English choices on ${entry.id}`);
+    assert.equal(viChoices.size, 4, `Duplicate Vietnamese choices on ${entry.id}`);
+  }
+
+  for (const category of expectedCategories) {
+    assert.equal(counts.get(category), 10, `Expected 10 questions in ${category}`);
+  }
+
+  const componentSource = readFileSync(
+    new URL('../src/app/couple-party/games/couple-questions.ts', import.meta.url),
+    'utf8',
+  );
+  const blockMatch = componentSource.match(/const CATEGORIES: Record<string, Localized> = \{([\s\S]*?)\};/);
+  assert.ok(blockMatch, 'Could not find CATEGORIES map in couple-questions.ts');
+  const uiCategories = new Set([...blockMatch[1].matchAll(/^\s*([a-z]+):/gm)].map(match => match[1]));
+  assert.deepEqual([...uiCategories].sort(), [...expectedCategories].sort());
+});
+
+test('couple questions settings accept up to 20 questions including new categories', () => {
+  const selected = ['dates', 'whatif'];
+  const valid = questions.settings({ mode: 'same', count: 20, categories: selected });
+  assert.equal(valid.count, 20);
+  assert.deepEqual(valid.categories, selected);
+
+  assert.throws(() => questions.settings({ mode: 'same', count: 0, categories: selected }), /1 and 20/);
+  assert.throws(() => questions.settings({ mode: 'same', count: 21, categories: selected }), /1 and 20/);
+
+  const state = questions.start(valid, 100, seededRandom(17));
+  assert.equal(state.queue.length, 20);
+  assert.equal(new Set(state.queue).size, 20);
+  const byId = new Map(bank.map(question => [question.id, question]));
+  assert.ok(state.queue.every(id => selected.includes(byId.get(id)?.category)));
 });

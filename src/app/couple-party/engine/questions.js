@@ -10,9 +10,9 @@ const modes = ['guess', 'same', 'deep'];
 function settings(input) {
   if (!input) return { mode: 'guess', count: 6, categories, limits };
   const { mode, count, categories: selected } = input;
-  requireMove(modes.includes(mode) && Number.isSafeInteger(count) && count >= 1 && count <= 12 &&
+  requireMove(modes.includes(mode) && Number.isSafeInteger(count) && count >= 1 && count <= 20 &&
     Array.isArray(selected) && selected.length > 0 && selected.length <= categories.length,
-  'Choose a mode, categories, and between 1 and 12 questions.');
+  'Choose a mode, categories, and between 1 and 20 questions.');
   requireMove(new Set(selected).size === selected.length && selected.every(category => categories.includes(category)),
     'Invalid category selection.');
   requireMove(selected.reduce((total, category) => total + limits[category], 0) >= count,

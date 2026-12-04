@@ -14,6 +14,8 @@ export const VIETNAMESE_FEEDBACK: Readonly<Record<string, string>> = {
   'That question has already changed.': 'Câu hỏi đã thay đổi.',
   'This question is already closed.': 'Câu hỏi này đã kết thúc.',
   'Choose more categories or fewer questions.': 'Hãy chọn thêm chủ đề hoặc giảm số câu hỏi.',
+  'Choose a mode, categories, and between 1 and 20 questions.': 'Hãy chọn chế độ, chủ đề và từ 1 đến 20 câu hỏi.',
+  'Invalid category selection.': 'Lựa chọn chủ đề không hợp lệ.',
   'Enter a message up to 300 characters.': 'Hãy nhập tin nhắn tối đa 300 ký tự.',
   "This question's discussion is full.": 'Phần trò chuyện cho câu hỏi này đã đầy.',
 };

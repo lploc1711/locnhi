@@ -22,6 +22,8 @@ const CATEGORIES: Record<string, Localized> = {
   future: ['Future plans and dreams', 'Kế hoạch và ước mơ'],
   communication: ['Communication and conflict resolution', 'Giao tiếp và giải quyết bất đồng'],
   romance: ['Romantic expectations', 'Mong đợi trong tình yêu'],
+  dates: ['Dates and travel', 'Hẹn hò và du lịch'],
+  whatif: ['What if?', 'Giả sử thì sao?'],
 };
 const MODES: Record<Mode, Localized> = {
   guess: ['Guess Your Partner', 'Đoán ý người ấy'],
@@ -76,7 +78,7 @@ export class CoupleQuestions {
 
   protected local(text: Localized): string { return text[this.vietnamese() ? 1 : 0]; }
   protected tr(en: string, vi: string): string { return this.local([en, vi]); }
-  protected category(key: string): string { return this.local(CATEGORIES[key]); }
+  protected category(key: string): string { return CATEGORIES[key] ? this.local(CATEGORIES[key]) : key; }
   protected modeName(mode: Mode): string { return this.local(MODES[mode]); }
   protected setMode(mode: Mode): void { this.configuration.update(value => ({ ...value, mode })); }
   protected setCount(count: number): void { this.configuration.update(value => ({ ...value, count })); }
@@ -114,6 +116,6 @@ export class CoupleQuestions {
   }
 
   private capacity(settings: Settings): number {
-    return Math.min(12, settings.categories.reduce((total, category) => total + (settings.limits[category] ?? 0), 0));
+    return Math.min(20, settings.categories.reduce((total, category) => total + (settings.limits[category] ?? 0), 0));
   }
 }

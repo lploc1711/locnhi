@@ -2,6 +2,10 @@
 import { Router, type Routes } from '@angular/router';
 
 export const routes: Routes = [
+  {
+    path: 'sorry-baby',
+    loadChildren: () => import('./home/home.routes').then((m) => m.sorryBabyRoutes),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: 'login', loadChildren: () => import('./auth/auth.routes').then((m) => m.authRoutes) },
   {
@@ -19,7 +23,8 @@ export const routes: Routes = [
   {
     path: 'heart-blocks',
     pathMatch: 'full',
-    redirectTo: ({ queryParams }) => inject(Router).createUrlTree(['/games', 'block-blast'], { queryParams }),
+    redirectTo: ({ queryParams }) =>
+      inject(Router).createUrlTree(['/games', 'block-blast'], { queryParams }),
   },
   { path: '**', redirectTo: 'login' },
 ];

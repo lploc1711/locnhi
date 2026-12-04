@@ -11,6 +11,7 @@ import { DatePlansService } from './date-plans/date-plans.service';
 import { Home } from './home/home';
 import { PlansPage } from './date-plans/plans-page/plans-page';
 import { ItineraryPage } from './date-plans/itinerary-page/itinerary-page';
+import { SorryBaby } from './home/sorry-baby';
 
 describe('Feature routing', () => {
   const auth = {
@@ -51,6 +52,15 @@ describe('Feature routing', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/home', Login);
     expect(TestBed.inject(Router).url).toBe('/login');
+  });
+  it('opens the apology directly without sign-in', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/sorry-baby', SorryBaby);
+    expect(TestBed.inject(Router).url).toBe('/sorry-baby');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'một lời xin lỗi',
+    );
+    expect(harness.routeNativeElement?.querySelector('#letter')?.hasAttribute('hidden')).toBe(true);
   });
   it('loads the home feature and its shared brand for a signed-in user', async () => {
     auth.user.set({ uid: 'routing-test' } as User);

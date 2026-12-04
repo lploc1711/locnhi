@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ApplicationConfig,
   inject,
@@ -13,6 +14,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideAppInitializer(() => {
+      const pathname = inject(DOCUMENT).location?.pathname.replace(/\/+$/, '');
+      if (pathname === '/sorry-baby') return;
       void inject(FirebaseService).initializeAnalytics();
     }),
   ],
