@@ -73,7 +73,55 @@
               {{ preset.label }}
             </button>
           }
+          @for (wheel of customWheels(); track wheel.id) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="presetId() === wheel.id"
+              [disabled]="spinning()"
+              (click)="selectPreset(wheel.id)"
+            >
+              {{ wheel.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="chip chip-add"
+            [disabled]="spinning() || customWheels().length >= maxCustomWheels"
+            (click)="openNewCustomWheel(false)"
+          >
+            + Tự tạo
+          </button>
         </div>
+
+        @if (editorOpen()) {
+          <form class="custom-editor" (ngSubmit)="saveCustomWheel()">
+            <h3>{{ editingId() ? 'Sửa vòng quay' : 'Tạo vòng quay riêng' }}</h3>
+            <label for="custom-name">Tên vòng quay</label>
+            <input
+              id="custom-name"
+              name="customName"
+              type="text"
+              [maxlength]="maxWheelNameLength"
+              [ngModel]="draftName()"
+              (ngModelChange)="draftName.set($event)"
+              placeholder="Ví dụ: Quán ăn gần nhà…"
+            />
+            <label for="custom-items">Danh sách lựa chọn</label>
+            <textarea
+              id="custom-items"
+              name="customItems"
+              rows="5"
+              [ngModel]="draftItemsText()"
+              (ngModelChange)="draftItemsText.set($event)"
+              placeholder="Mỗi dòng một lựa chọn (tối thiểu 2)…"
+            ></textarea>
+            <div class="actions">
+              <button type="submit" class="primary">Lưu vòng quay</button>
+              <button type="button" class="quiet" (click)="cancelCustomEditor()">Hủy</button>
+            </div>
+          </form>
+        }
 
         <form class="add-form" (ngSubmit)="addItem()">
           <label for="new-option">Lựa chọn ({{ items().length }}/{{ maxItems }})</label>
@@ -126,9 +174,26 @@
           <button type="button" class="quiet" (click)="shuffle()" [disabled]="spinning()">
             Trộn đều
           </button>
-          <button type="button" class="quiet" (click)="resetPreset()" [disabled]="spinning()">
-            Đặt lại
-          </button>
+          @if (activeCustomWheel()) {
+            <button type="button" class="quiet" (click)="openEditCustomWheel()" [disabled]="spinning()">
+              Sửa vòng
+            </button>
+            <button type="button" class="quiet danger" (click)="deleteCustomWheel()" [disabled]="spinning()">
+              Xóa vòng
+            </button>
+          } @else {
+            <button type="button" class="quiet" (click)="resetPreset()" [disabled]="spinning()">
+              Đặt lại
+            </button>
+            <button
+              type="button"
+              class="quiet"
+              (click)="openNewCustomWheel(true)"
+              [disabled]="spinning() || customWheels().length >= maxCustomWheels"
+            >
+              Lưu vòng riêng
+            </button>
+          }
         </div>
 
         @if (history().length) {

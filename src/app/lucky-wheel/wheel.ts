@@ -1,6 +1,8 @@
 export const MIN_ITEMS = 2;
 export const MAX_ITEMS = 16;
 export const MAX_LABEL_LENGTH = 60;
+export const MAX_CUSTOM_WHEELS = 12;
+export const MAX_WHEEL_NAME_LENGTH = 40;
 
 export const WHEEL_COLORS: readonly string[] = [
   '#ef88ae',
@@ -172,4 +174,41 @@ export function shuffleItems(
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
+}
+
+export function parseWheelItems(raw: string): string[] {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => line.slice(0, MAX_LABEL_LENGTH))
+    .slice(0, MAX_ITEMS);
+}
+
+export function sanitizeCustomWheels(input: unknown): WheelPreset[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  const valid: WheelPreset[] = [];
+  for (const entry of input) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { id, label, items } = entry as Partial<WheelPreset>;
+    if (typeof id !== 'string' || !id.startsWith('custom-') || id.length <= 7 || seen.has(id)) {
+      continue;
+    }
+    if (typeof label !== 'string' || !label.trim()) continue;
+    if (!Array.isArray(items)) continue;
+    const cleanItems = items
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      .map((item) => item.trim().slice(0, MAX_LABEL_LENGTH))
+      .slice(0, MAX_ITEMS);
+    if (cleanItems.length < MIN_ITEMS) continue;
+    seen.add(id);
+    valid.push({
+      id,
+      label: label.trim().slice(0, MAX_WHEEL_NAME_LENGTH),
+      items: cleanItems,
+    });
+    if (valid.length >= MAX_CUSTOM_WHEELS) break;
+  }
+  return valid;
 }

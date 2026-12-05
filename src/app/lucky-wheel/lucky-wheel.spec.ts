@@ -115,4 +115,74 @@ describe('LuckyWheel component', () => {
     expect(element.querySelector('.history')?.textContent).toContain(winnerText);
     expect(element.querySelectorAll('.option-list li')).toHaveLength(initialCount - 1);
   });
+
+  it('creates, persists, edits, and deletes a custom lucky wheel', async () => {
+    const fixture = TestBed.createComponent(LuckyWheel);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    buttonByText(element, '+ Tự tạo')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const nameInput = element.querySelector('#custom-name') as HTMLInputElement;
+    const itemsTextarea = element.querySelector('#custom-items') as HTMLTextAreaElement;
+    nameInput.value = 'Cuối tuần làm gì';
+    nameInput.dispatchEvent(new Event('input'));
+    itemsTextarea.value = 'Đi biển\nĐi Đà Lạt\nỞ nhà xem phim';
+    itemsTextarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (element.querySelector('.custom-editor') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { cancelable: true }),
+    );
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(buttonByText(element, 'Cuối tuần làm gì')?.getAttribute('aria-pressed')).toBe('true');
+    expect(element.querySelectorAll('svg.wheel path')).toHaveLength(3);
+    expect(element.textContent).toContain('Đi Đà Lạt');
+
+    // Recreate component to verify custom wheel restores from localStorage.
+    fixture.destroy();
+    const restored = TestBed.createComponent(LuckyWheel);
+    restored.detectChanges();
+    await restored.whenStable();
+    const restoredEl = restored.nativeElement as HTMLElement;
+
+    expect(buttonByText(restoredEl, 'Cuối tuần làm gì')?.getAttribute('aria-pressed')).toBe('true');
+    expect(restoredEl.querySelectorAll('svg.wheel path')).toHaveLength(3);
+
+    // Edit the active custom wheel.
+    buttonByText(restoredEl, 'Sửa vòng')!.click();
+    restored.detectChanges();
+    await restored.whenStable();
+
+    const editName = restoredEl.querySelector('#custom-name') as HTMLInputElement;
+    const editItems = restoredEl.querySelector('#custom-items') as HTMLTextAreaElement;
+    editName.value = 'Lịch cuối tuần';
+    editName.dispatchEvent(new Event('input'));
+    editItems.value = 'Đi biển\nĐi Đà Lạt';
+    editItems.dispatchEvent(new Event('input'));
+    restored.detectChanges();
+
+    (restoredEl.querySelector('.custom-editor') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { cancelable: true }),
+    );
+    await restored.whenStable();
+    restored.detectChanges();
+
+    expect(buttonByText(restoredEl, 'Lịch cuối tuần')?.getAttribute('aria-pressed')).toBe('true');
+    expect(restoredEl.querySelectorAll('svg.wheel path')).toHaveLength(2);
+
+    // Delete the custom wheel and return to the default preset.
+    buttonByText(restoredEl, 'Xóa vòng')!.click();
+    restored.detectChanges();
+
+    expect(buttonByText(restoredEl, 'Lịch cuối tuần')).toBeUndefined();
+    expect(restoredEl.querySelectorAll('svg.wheel path')).toHaveLength(
+      WHEEL_PRESETS[0].items.length,
+    );
+  });
 });

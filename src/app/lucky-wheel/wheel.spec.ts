@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_CUSTOM_WHEELS,
+  MAX_ITEMS,
+  MAX_LABEL_LENGTH,
   MIN_ITEMS,
   WHEEL_PRESETS,
   buildSlices,
+  parseWheelItems,
   pickSpinTarget,
+  sanitizeCustomWheels,
   shuffleItems,
   winnerAtRotation,
 } from './wheel';
@@ -66,5 +71,36 @@ describe('Lucky wheel engine', () => {
     const shuffled = shuffleItems(source, () => 0.25);
     expect(source).toEqual(snapshot);
     expect([...shuffled].sort()).toEqual([...source].sort());
+  });
+
+  it('parses multiline custom wheel options with trimming and limits', () => {
+    const raw = [
+      '  Cà phê sữa  ',
+      '',
+      '   ',
+      'x'.repeat(MAX_LABEL_LENGTH + 10),
+      ...Array.from({ length: 20 }, (_, i) => `Option ${i + 1}`),
+    ].join('\n');
+    const parsed = parseWheelItems(raw);
+    expect(parsed).toHaveLength(MAX_ITEMS);
+    expect(parsed[0]).toBe('Cà phê sữa');
+    expect(parsed[1]).toHaveLength(MAX_LABEL_LENGTH);
+  });
+
+  it('sanitizes saved custom wheels and drops invalid or excess entries', () => {
+    const validEntries = Array.from({ length: MAX_CUSTOM_WHEELS + 2 }, (_, i) => ({
+      id: `custom-${i + 1}`,
+      label: `  Vòng ${i + 1}  `,
+      items: ['  Một  ', 'Hai', ''],
+    }));
+    const result = sanitizeCustomWheels([
+      null,
+      { id: 'food', label: 'Bad prefix', items: ['A', 'B'] },
+      { id: 'custom-too-few', label: 'Too few', items: ['Only one'] },
+      { id: 'custom-empty', label: '   ', items: ['A', 'B'] },
+      ...validEntries,
+    ]);
+    expect(result).toHaveLength(MAX_CUSTOM_WHEELS);
+    expect(result[0]).toEqual({ id: 'custom-1', label: 'Vòng 1', items: ['Một', 'Hai'] });
   });
 });
