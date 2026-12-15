@@ -1,0 +1,98 @@
+<section class="speaking" aria-label="Luyện nói IELTS Speaking">
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="Chọn phần thi Speaking">
+      <button type="button" class="chip" [attr.aria-pressed]="partFilter() === 0" (click)="selectPart(0)">
+        Tất cả ({{ store.practicedSpeakingCount() }} đã luyện)
+      </button>
+      <button type="button" class="chip" [attr.aria-pressed]="partFilter() === 1" (click)="selectPart(1)">
+        Part 1 · Interview
+      </button>
+      <button type="button" class="chip" [attr.aria-pressed]="partFilter() === 2" (click)="selectPart(2)">
+        Part 2 · Cue Card
+      </button>
+      <button type="button" class="chip" [attr.aria-pressed]="partFilter() === 3" (click)="selectPart(3)">
+        Part 3 · Discussion
+      </button>
+    </div>
+    <button type="button" class="quiet" (click)="pickRandom()">Đổi đề ngẫu nhiên</button>
+  </div>
+
+  @if (currentPrompt(); as prompt) {
+    <article class="card-panel">
+      <div class="meta">
+        <span class="badge">Part {{ prompt.part }} · {{ prompt.topic }}</span>
+        <span>Đề {{ safeIndex() + 1 }} / {{ filteredPrompts().length }}</span>
+      </div>
+
+      <h3>{{ prompt.question }}</h3>
+
+      @if (prompt.bullets?.length) {
+        <div class="cue-bullets">
+          <strong>You should say:</strong>
+          <ul>
+            @for (line of prompt.bullets; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="timer-bar">
+        <button type="button" class="quiet" (click)="startTimer(60, 'Chuẩn bị ý (1 phút)')">
+          ⏱ 1:00 Chuẩn bị
+        </button>
+        <button type="button" class="primary" (click)="startTimer(120, 'Luyện nói (2 phút)')">
+          🎙 2:00 Bắt đầu nói
+        </button>
+        @if (timerRunning() || secondsLeft() > 0 || timerLabel()) {
+          <span class="clock" role="timer" aria-live="off">
+            {{ timerLabel() }} · <strong>{{ formattedTime() }}</strong>
+            @if (!timerRunning() && secondsLeft() === 0) {
+              <em>(Hết giờ!)</em>
+            }
+          </span>
+          <button type="button" class="quiet" (click)="stopTimer()">Đặt lại</button>
+        }
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-box">
+          <h4>Gợi ý chiến lược</h4>
+          <p>{{ prompt.tipsVi }}</p>
+        </div>
+        <div class="tip-box">
+          <h4>Band 7.5+ Collocations</h4>
+          <div class="phrase-list">
+            @for (phrase of prompt.usefulPhrases; track phrase) {
+              <span class="phrase">{{ phrase }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <label class="notes-label">
+        Dàn ý / Từ khóa nhanh (tự động lưu)
+        <textarea
+          rows="3"
+          maxlength="1200"
+          [ngModel]="currentNote()"
+          (ngModelChange)="updateNote($event)"
+          placeholder="Ghi nhanh keywords, idioms muốn dùng khi trả lời câu này…"
+        ></textarea>
+      </label>
+
+      <div class="row-actions">
+        <button type="button" class="quiet" (click)="step(-1)">← Đề trước</button>
+        <button
+          type="button"
+          class="primary"
+          [class.done]="isPracticed()"
+          (click)="togglePracticed()"
+        >
+          {{ isPracticed() ? 'Đã luyện tập ✓' : 'Đánh dấu đã luyện' }}
+        </button>
+        <button type="button" class="quiet" (click)="step(1)">Đề tiếp →</button>
+      </div>
+    </article>
+  }
+</section>

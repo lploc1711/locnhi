@@ -1,4 +1,4 @@
-﻿<div class="member-shell" [class.game-focus]="focusMode()">
+<div class="member-shell" [class.game-focus]="focusMode()">
   <header class="member-header">
     <app-brand link="/home" />
     <nav aria-label="Điều hướng chính">
@@ -7,6 +7,7 @@
         >Du an ma cua chung ta</a
       >
       <a routerLink="/games" routerLinkActive="nav-active" ariaCurrentWhenActive="page">Games</a>
+      <a routerLink="/ielts" routerLinkActive="nav-active" ariaCurrentWhenActive="page">IELTS</a>
     </nav>
     <div class="user-menu">
       <span>{{ auth.user()?.displayName || 'Người thương' }}</span

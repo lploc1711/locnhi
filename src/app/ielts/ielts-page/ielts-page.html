@@ -1,0 +1,81 @@
+<app-member-layout>
+  <section class="ielts-shell" aria-labelledby="ielts-title">
+    <header class="hero">
+      <div>
+        <span class="eyebrow">GÓC HỌC TIẾNG ANH · IELTS ACADEMIC</span>
+        <h1 id="ielts-title">IELTS Study Corner</h1>
+        <p class="intro">
+          Ôn từ vựng học thuật, bấm giờ Speaking Cue Cards, luyện viết Writing Task 1 & 2 và tính điểm Overall Band.
+        </p>
+      </div>
+
+      <div class="goal-card">
+        <label for="target-band">Mục tiêu Band</label>
+        <select
+          id="target-band"
+          [ngModel]="store.targetBand()"
+          (ngModelChange)="updateTargetBand($event)"
+        >
+          @for (b of targetBands; track b) {
+            <option [ngValue]="b">Band {{ b.toFixed(1) }}</option>
+          }
+        </select>
+        <div class="stats" aria-label="Tiến độ học tập">
+          <span>Từ đã thuộc: <strong>{{ store.masteredCount() }}/{{ store.allVocab().length }}</strong></span>
+          <span>Speaking: <strong>{{ store.practicedSpeakingCount() }}/{{ totalSpeaking }}</strong></span>
+          <span>Writing: <strong>{{ store.writingDraftCount() }}/{{ totalWriting }}</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="study-tabs" aria-label="Chế độ ôn luyện IELTS">
+      <button
+        type="button"
+        class="tab-btn"
+        [attr.aria-pressed]="activeTab() === 'vocab'"
+        (click)="selectTab('vocab')"
+      >
+        Từ vựng Academic
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [attr.aria-pressed]="activeTab() === 'speaking'"
+        (click)="selectTab('speaking')"
+      >
+        Speaking Cue Cards
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [attr.aria-pressed]="activeTab() === 'writing'"
+        (click)="selectTab('writing')"
+      >
+        Writing Practice
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [attr.aria-pressed]="activeTab() === 'band'"
+        (click)="selectTab('band')"
+      >
+        Tính điểm Band
+      </button>
+    </nav>
+
+    @switch (activeTab()) {
+      @case ('vocab') {
+        <app-vocab-trainer />
+      }
+      @case ('speaking') {
+        <app-speaking-practice />
+      }
+      @case ('writing') {
+        <app-writing-lab />
+      }
+      @case ('band') {
+        <app-band-calculator />
+      }
+    }
+  </section>
+</app-member-layout>

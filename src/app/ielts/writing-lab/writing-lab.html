@@ -1,0 +1,94 @@
+<section class="writing" aria-label="Luyện viết IELTS Writing">
+  <div class="chips" role="group" aria-label="Chọn đề Writing">
+    @for (item of prompts; track item.id) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="currentPrompt().id === item.id"
+        (click)="selectPrompt(item.id)"
+      >
+        Task {{ item.task }} · {{ item.category.replace('Task 1 · ', '') }}
+      </button>
+    }
+  </div>
+
+  @if (currentPrompt(); as prompt) {
+    <article class="card-panel">
+      <div class="meta">
+        <span class="badge">
+          Writing Task {{ prompt.task }} · Tối thiểu {{ prompt.minWords }} từ · {{ prompt.minutes }} phút
+        </span>
+        <button type="button" class="quiet" (click)="showOutline.set(!showOutline())">
+          {{ showOutline() ? 'Ẩn dàn ý' : 'Xem dàn ý' }}
+        </button>
+      </div>
+
+      <p class="prompt-text">{{ prompt.prompt }}</p>
+
+      @if (showOutline()) {
+        <div class="outline-box">
+          <h4>Gợi ý cấu trúc bài viết</h4>
+          <ol>
+            @for (step of prompt.outlineVi; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        </div>
+      }
+
+      <div class="linker-bar">
+        <span class="linker-title">Từ nối Band 7+ (chạm để chèn):</span>
+        @for (linker of prompt.linkers; track linker) {
+          <button
+            type="button"
+            class="linker-chip"
+            [class.used]="linkerUsed(linker)"
+            (click)="insertLinker(linker)"
+          >
+            {{ linker.trim() }} {{ linkerUsed(linker) ? '✓' : '+' }}
+          </button>
+        }
+      </div>
+
+      <div class="status-bar">
+        <div class="timer-controls">
+          @if (!timerRunning()) {
+            <button type="button" class="primary" (click)="startTimer()">
+              ⏱ {{ secondsLeft() > 0 ? 'Tiếp tục' : 'Bấm giờ ' + prompt.minutes + ' phút' }}
+            </button>
+          } @else {
+            <button type="button" class="quiet" (click)="pauseTimer()">Tạm dừng</button>
+          }
+          @if (secondsLeft() > 0) {
+            <span class="clock">{{ formattedTime() }}</span>
+            <button type="button" class="quiet" (click)="resetTimer()">Đặt lại</button>
+          }
+        </div>
+
+        <div class="word-stats" role="status" aria-live="polite">
+          <strong [class.reached]="meetsWordTarget()">
+            {{ wordCount() }} / {{ prompt.minWords }} từ
+          </strong>
+          <span>· {{ paragraphCount() }} đoạn</span>
+          @if (meetsWordTarget()) {
+            <span class="goal-ok">Đạt số từ ✓</span>
+          }
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" [class.reached]="meetsWordTarget()" [style.width.%]="progressPercent()"></div>
+      </div>
+
+      <label class="editor-label" for="writing-essay">Bài viết của bạn (tự động lưu theo từng đề)</label>
+      <textarea
+        id="writing-essay"
+        rows="11"
+        maxlength="8000"
+        [ngModel]="draft()"
+        (ngModelChange)="updateDraft($event)"
+        placeholder="Viết bài luận tiếng Anh của bạn tại đây. Tách mỗi đoạn bằng một dòng trống…"
+      ></textarea>
+    </article>
+  }
+</section>

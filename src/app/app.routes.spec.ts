@@ -1,4 +1,4 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -12,6 +12,7 @@ import { Home } from './home/home';
 import { PlansPage } from './date-plans/plans-page/plans-page';
 import { ItineraryPage } from './date-plans/itinerary-page/itinerary-page';
 import { SorryBaby } from './home/sorry-baby';
+import { IeltsPage } from './ielts/ielts-page/ielts-page';
 
 describe('Feature routing', () => {
   const auth = {
@@ -103,5 +104,18 @@ describe('Feature routing', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/date-plans/da-lat-3n2d', ItineraryPage);
     expect(harness.routeNativeElement?.querySelectorAll('table')).toHaveLength(5);
+  });
+  it('protects the IELTS study tab and highlights its nav item when signed in', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/ielts', Login);
+    expect(TestBed.inject(Router).url).toBe('/login');
+
+    auth.user.set({ uid: 'routing-test' } as User);
+    await harness.navigateByUrl('/ielts', IeltsPage);
+    expect(TestBed.inject(Router).url).toBe('/ielts');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('IELTS Study Corner');
+    expect(
+      harness.routeNativeElement?.querySelector('nav a[aria-current="page"]')?.getAttribute('href'),
+    ).toBe('/ielts');
   });
 });

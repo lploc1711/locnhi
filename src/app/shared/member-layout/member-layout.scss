@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: block;
 }
 .member-shell {
@@ -93,7 +93,8 @@ main {
     order: 2;
     width: 100%;
     min-height: 44px;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
   }
   nav a {
     padding: 12px 0;

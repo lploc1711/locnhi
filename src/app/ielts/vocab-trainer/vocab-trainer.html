@@ -1,0 +1,212 @@
+<section class="vocab" aria-label="Từ vựng IELTS Academic">
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="Chủ đề từ vựng">
+      @for (item of topics; track item.id) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="topic() === item.id"
+          (click)="selectTopic(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+    <div class="mode-bar">
+      <button
+        type="button"
+        class="quiet"
+        [class.active-btn]="mode() === 'flashcard'"
+        (click)="setMode('flashcard')"
+      >
+        Flashcards
+      </button>
+      <button
+        type="button"
+        class="quiet"
+        [class.active-btn]="mode() === 'quiz'"
+        (click)="setMode('quiz')"
+      >
+        Trắc nghiệm
+      </button>
+      <button
+        type="button"
+        class="quiet"
+        [class.active-btn]="mode() === 'add'"
+        (click)="setMode('add')"
+      >
+        + Thêm từ
+      </button>
+      <label class="filter-toggle">
+        <input
+          type="checkbox"
+          [checked]="unmasteredOnly()"
+          (change)="toggleUnmastered($any($event.target).checked)"
+        />
+        <span>Chỉ từ chưa thuộc</span>
+      </label>
+    </div>
+  </div>
+
+  @if (mode() === 'add') {
+    <form class="card-panel add-word-form" (ngSubmit)="saveCustomWord()">
+      <h3>Thêm từ vựng IELTS của riêng bạn</h3>
+      <div class="two-col">
+        <label>
+          Từ vựng / Cụm từ (English)
+          <input
+            id="vocab-word"
+            name="vocabWord"
+            type="text"
+            maxlength="60"
+            [ngModel]="draftWord()"
+            (ngModelChange)="draftWord.set($event)"
+            placeholder="Ví dụ: indispensable"
+          />
+        </label>
+        <label>
+          Loại từ (tùy chọn)
+          <input
+            id="vocab-pos"
+            name="vocabPos"
+            type="text"
+            maxlength="20"
+            [ngModel]="draftPos()"
+            (ngModelChange)="draftPos.set($event)"
+            placeholder="adj. / n. / collocation"
+          />
+        </label>
+      </div>
+      <label>
+        Nghĩa tiếng Việt
+        <input
+          id="vocab-meaning"
+          name="vocabMeaning"
+          type="text"
+          maxlength="120"
+          [ngModel]="draftMeaning()"
+          (ngModelChange)="draftMeaning.set($event)"
+          placeholder="Ví dụ: không thể thiếu được"
+        />
+      </label>
+      <label>
+        Câu ví dụ IELTS (tùy chọn)
+        <input
+          id="vocab-example"
+          name="vocabExample"
+          type="text"
+          maxlength="220"
+          [ngModel]="draftExample()"
+          (ngModelChange)="draftExample.set($event)"
+          placeholder="Ví dụ: Clean water is indispensable to human survival."
+        />
+      </label>
+      @if (formNotice()) {
+        <p class="notice" role="alert">{{ formNotice() }}</p>
+      }
+      <div class="row-actions">
+        <button type="submit" class="primary">Lưu từ vựng</button>
+        <button type="button" class="quiet" (click)="setMode('flashcard')">Hủy</button>
+      </div>
+    </form>
+  } @else if (mode() === 'quiz') {
+    @if (quizQuestion(); as quiz) {
+      <div class="card-panel quiz-box">
+        <div class="card-meta">
+          <span class="badge">Band {{ quiz.card.band }}</span>
+          <span>Điểm: <strong>{{ quizScore() }}/{{ quizAnswered() }}</strong></span>
+        </div>
+        <h3>Nghĩa phù hợp nhất của <em>“{{ quiz.card.word }}”</em> ({{ quiz.card.pos }}) là gì?</h3>
+        <p class="example">“{{ quiz.card.example }}”</p>
+        <div class="quiz-options">
+          @for (option of quiz.options; track $index) {
+            <button
+              type="button"
+              class="quiz-option"
+              [class.correct]="quizChoice() !== null && $index === quiz.correctIndex"
+              [class.wrong]="quizChoice() === $index && $index !== quiz.correctIndex"
+              [disabled]="quizChoice() !== null"
+              (click)="answerQuiz($index)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+        @if (quizChoice() !== null) {
+          <div class="quiz-feedback" role="status">
+            <p>
+              <strong>{{ quizChoice() === quiz.correctIndex ? 'Chính xác! ♥' : 'Chưa đúng —' }}</strong>
+              {{ quiz.card.word }}: {{ quiz.card.meaningVi }} ({{ quiz.card.definitionEn }})
+            </p>
+            <button type="button" class="primary" (click)="nextQuiz()">Câu tiếp theo →</button>
+          </div>
+        }
+      </div>
+    }
+  } @else {
+    @if (currentCard(); as card) {
+      <article class="card-panel flashcard">
+        <div class="card-meta">
+          <span class="badge">Band {{ card.band }} · {{ card.topic }}</span>
+          <span>Thẻ {{ safeIndex() + 1 }} / {{ filteredCards().length }}</span>
+        </div>
+
+        <div class="word-head">
+          <h3>{{ card.word }}</h3>
+          <span class="phonetic">{{ card.pos }} {{ card.phonetic }}</span>
+        </div>
+
+        <p class="example">“{{ card.example }}”</p>
+
+        @if (flipped()) {
+          <div class="meaning-box" role="region" aria-label="Nghĩa và từ đồng nghĩa">
+            <p class="vi-meaning">{{ card.meaningVi }}</p>
+            <p class="en-def">{{ card.definitionEn }}</p>
+            @if (card.synonyms.length) {
+              <p class="synonyms"><strong>Synonyms:</strong> {{ card.synonyms.join(', ') }}</p>
+            }
+          </div>
+        } @else {
+          <button type="button" class="reveal-btn" (click)="flip()">
+            Chạm để xem nghĩa tiếng Việt & synonyms
+          </button>
+        }
+
+        <div class="row-actions">
+          <button type="button" class="quiet" (click)="step(-1)" [disabled]="filteredCards().length <= 1">
+            ← Trước
+          </button>
+          <button type="button" class="quiet" (click)="flip()">
+            {{ flipped() ? 'Ẩn nghĩa' : 'Lật nghĩa' }}
+          </button>
+          <button
+            type="button"
+            class="primary"
+            [class.mastered]="store.isMastered(card.id)"
+            (click)="toggleMastered(card.id)"
+          >
+            {{ store.isMastered(card.id) ? 'Đã thuộc ✓' : 'Đánh dấu đã thuộc' }}
+          </button>
+          @if (card.topic === 'custom') {
+            <button type="button" class="quiet danger" (click)="deleteCustom(card.id)">
+              Xóa từ
+            </button>
+          }
+          <button type="button" class="quiet" (click)="step(1)" [disabled]="filteredCards().length <= 1">
+            Tiếp →
+          </button>
+        </div>
+      </article>
+    } @else {
+      <div class="card-panel empty">
+        <p>Chưa có thẻ từ vựng nào trong bộ lọc này.</p>
+        <div class="row-actions">
+          @if (unmasteredOnly()) {
+            <button type="button" class="quiet" (click)="toggleUnmastered(false)">Xem tất cả từ</button>
+          }
+          <button type="button" class="primary" (click)="setMode('add')">+ Thêm từ mới</button>
+        </div>
+      </div>
+    }
+  }
+</section>

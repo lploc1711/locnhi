@@ -1,0 +1,16 @@
+:host { display: block; }
+.ielts-shell { max-width: 980px; margin: auto; padding: clamp(22px, 5vw, 48px) 0 56px; display: grid; gap: 20px; color: #40243c; }
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.hero > :first-child { max-width: 560px; }
+.eyebrow { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: #983762; margin-bottom: 6px; }
+h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08; }
+.intro { margin: 8px 0 0; color: #78576d; line-height: 1.5; font-size: .95rem; }
+.goal-card { background: #fffaff; border: 1px solid #eed7e3; border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; min-width: min(100%, 270px); box-shadow: 0 8px 22px #5426440d; }
+.goal-card label { font-size: .8rem; font-weight: 700; color: #825071; }
+.goal-card select { border: 1px solid #ddbdd1; border-radius: 10px; padding: 7px 10px; font: inherit; font-weight: 700; color: #a93969; background: #fff; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; color: #78576d; }
+.stats strong { color: #40243c; }
+.study-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #eed7e3; padding-bottom: 12px; }
+.tab-btn { font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 16px; border-radius: 12px; border: 1px solid #e2c4d6; background: #fff; color: #5b334f; cursor: pointer; }
+.tab-btn[aria-pressed="true"] { background: #a93969; border-color: #a93969; color: #fff; }
+:focus-visible { outline: 3px solid #8851b3; outline-offset: 2px; }

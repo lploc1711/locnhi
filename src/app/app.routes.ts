@@ -1,4 +1,4 @@
-﻿import { inject } from '@angular/core';
+import { inject } from '@angular/core';
 import { Router, type Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -19,6 +19,10 @@ export const routes: Routes = [
   {
     path: 'games',
     loadChildren: () => import('./games/games.routes').then((m) => m.gamesRoutes),
+  },
+  {
+    path: 'ielts',
+    loadChildren: () => import('./ielts/ielts.routes').then((m) => m.ieltsRoutes),
   },
   {
     path: 'heart-blocks',

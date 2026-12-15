@@ -1,0 +1,108 @@
+<section class="calculator card-panel" aria-label="Tính điểm IELTS Overall Band">
+  <div class="calc-grid">
+    <div class="skill-card">
+      <h3>Listening</h3>
+      <label>
+        Số câu đúng (/40)
+        <input
+          id="listening-raw"
+          type="number"
+          min="0"
+          max="40"
+          [ngModel]="listeningRaw()"
+          (ngModelChange)="setListeningRaw($event)"
+        />
+      </label>
+      <label>
+        Listening Band
+        <select
+          id="listening-band"
+          [ngModel]="listeningBand()"
+          (ngModelChange)="setSkillBand('listening', $event)"
+        >
+          @for (b of bandOptions; track b) {
+            <option [ngValue]="b">{{ b.toFixed(1) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="skill-card">
+      <h3>Reading (Academic)</h3>
+      <label>
+        Số câu đúng (/40)
+        <input
+          id="reading-raw"
+          type="number"
+          min="0"
+          max="40"
+          [ngModel]="readingRaw()"
+          (ngModelChange)="setReadingRaw($event)"
+        />
+      </label>
+      <label>
+        Reading Band
+        <select
+          id="reading-band"
+          [ngModel]="readingBand()"
+          (ngModelChange)="setSkillBand('reading', $event)"
+        >
+          @for (b of bandOptions; track b) {
+            <option [ngValue]="b">{{ b.toFixed(1) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="skill-card">
+      <h3>Writing</h3>
+      <p class="hint">Chấm theo 4 tiêu chí: Task, Coherence, Lexical, Grammar.</p>
+      <label>
+        Writing Band
+        <select
+          id="writing-band"
+          [ngModel]="writingBand()"
+          (ngModelChange)="setSkillBand('writing', $event)"
+        >
+          @for (b of bandOptions; track b) {
+            <option [ngValue]="b">{{ b.toFixed(1) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="skill-card">
+      <h3>Speaking</h3>
+      <p class="hint">Chấm theo: Fluency, Lexical, Grammar, Pronunciation.</p>
+      <label>
+        Speaking Band
+        <select
+          id="speaking-band"
+          [ngModel]="speakingBand()"
+          (ngModelChange)="setSkillBand('speaking', $event)"
+        >
+          @for (b of bandOptions; track b) {
+            <option [ngValue]="b">{{ b.toFixed(1) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="overall-banner" role="status" aria-live="polite">
+    <div>
+      <span class="eyebrow">OVERALL IELTS BAND</span>
+      <strong class="overall-score">{{ overallBand().toFixed(1) }}</strong>
+      <p class="average-note">
+        Trung bình cộng: {{ rawAverage() }} · Quy tắc chuẩn IELTS: đuôi .25 làm tròn lên .5, đuôi .75 làm tròn lên .0 tiếp theo.
+      </p>
+    </div>
+    <div class="target-status">
+      @if (gapToTarget() <= 0) {
+        <span class="goal-reached">Đạt mục tiêu Band {{ store.targetBand().toFixed(1) }}! ♥</span>
+      } @else {
+        <span>Còn cách mục tiêu Band {{ store.targetBand().toFixed(1) }}: <strong>+{{ gapToTarget().toFixed(1) }}</strong></span>
+      }
+    </div>
+  </div>
+</section>
