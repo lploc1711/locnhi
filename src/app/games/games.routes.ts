@@ -21,4 +21,8 @@ export const gamesRoutes: Routes = [
     path: 'lucky-wheel',
     loadChildren: () => import('../lucky-wheel/lucky-wheel.routes').then(m => m.luckyWheelRoutes),
   },
+  {
+    path: 'draw-guess',
+    loadChildren: () => import('../draw-guess/draw-guess.routes').then(m => m.drawGuessRoutes),
+  },
 ];

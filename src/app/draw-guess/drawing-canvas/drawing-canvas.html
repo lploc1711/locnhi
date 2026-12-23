@@ -1,0 +1,69 @@
+<div class="canvas-shell">
+  <canvas
+    #pad
+    width="600"
+    height="450"
+    [attr.aria-label]="t('Bảng vẽ', 'Drawing canvas')"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerEnd($event)"
+    (pointercancel)="onPointerEnd($event)"
+  ></canvas>
+
+  <div class="toolbar" role="toolbar" [attr.aria-label]="t('Công cụ vẽ', 'Drawing tools')">
+    <div class="swatches" role="group" [attr.aria-label]="t('Màu sắc', 'Colors')">
+      @for (color of colors; track color) {
+        <button
+          type="button"
+          class="swatch"
+          [style.background]="color"
+          [attr.aria-pressed]="!eraser() && activeColor() === color"
+          [attr.aria-label]="t('Chọn màu ', 'Select color ') + color"
+          (click)="selectColor(color)"
+        ></button>
+      }
+    </div>
+
+    <div class="tool-row">
+      <div class="sizes" role="group" [attr.aria-label]="t('Cỡ bút', 'Brush size')">
+        @for (sz of sizes; track sz.id) {
+          <button
+            type="button"
+            class="tool-btn"
+            [attr.aria-pressed]="activeSize() === sz.id"
+            (click)="selectSize(sz.id)"
+          >
+            {{ lang() === 'vi' ? sz.label.vi : sz.label.en }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="tool-btn"
+        [attr.aria-pressed]="eraser()"
+        (click)="toggleEraser()"
+      >
+        {{ t('Tẩy', 'Eraser') }}
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn"
+        [disabled]="strokes().length === 0"
+        (click)="undo()"
+      >
+        {{ t('Hoàn tác', 'Undo') }}
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn danger"
+        [disabled]="strokes().length === 0"
+        (click)="clear()"
+      >
+        {{ t('Xóa hết', 'Clear') }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+:host { display: block; width: 100%; }
+.canvas-shell { display: grid; gap: 10px; }
+canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  background: #fff;
+  border: 2px solid #e7c6d8;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px #54264412;
+  touch-action: none;
+  cursor: crosshair;
+}
+.toolbar { display: grid; gap: 8px; }
+.swatches, .tool-row, .sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.swatches { justify-content: center; }
+.tool-row { justify-content: center; }
+.swatch {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d6b2c6; cursor: pointer; padding: 0;
+}
+.swatch[aria-pressed="true"] { transform: scale(1.16); box-shadow: 0 0 0 2.5px #a93969; }
+.tool-btn {
+  font: inherit; font-size: .82rem; font-weight: 700; min-height: 36px; padding: 5px 11px;
+  border-radius: 10px; border: 1px solid #ddbdd1; background: #fff; color: #5b334f; cursor: pointer;
+}
+.tool-btn[aria-pressed="true"] { background: #a93969; border-color: #a93969; color: #fff; }
+.tool-btn:disabled { opacity: .48; cursor: default; }
+.danger { color: #972d4c; border-color: #e4b5c4; }
+button:focus-visible { outline: 3px solid #8851b3; outline-offset: 2px; }

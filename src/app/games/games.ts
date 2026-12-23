@@ -36,6 +36,14 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
+        <a class="game-card draw-card" routerLink="/games/draw-guess">
+          <span class="draw-icon" aria-hidden="true">✎</span>
+          <span class="game-copy">
+            <strong>Draw & Guess</strong>
+            <span>Vẽ và đoán chuyền tay cùng người ấy trên một thiết bị.</span>
+            <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </section>
     </app-member-layout>
   `,
@@ -49,11 +57,12 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
       color: #40243c; background: #fff7fb; text-decoration: none;
       box-shadow: 0 8px 22px #54264410;
     }
-    .party-card, .wheel-card { margin-top: 14px; }
-    .party-icon {
+    .party-card, .wheel-card, .draw-card { margin-top: 14px; }
+    .party-icon, .draw-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; color: #82395f; background: #f2dce8; font-size: clamp(2rem, 7vw, 3rem);
     }
+    .draw-icon { background: #fce9d8; color: #9c4a6b; }
     .wheel-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; background: #f9eaf2;

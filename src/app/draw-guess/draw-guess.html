@@ -1,0 +1,368 @@
+<app-member-layout [focusMode]="phase() !== 'setup' && phase() !== 'gallery'">
+  <section class="dg-shell" [attr.aria-label]="t('Vẽ và Đoán', 'Draw & Guess')">
+    <header class="top-bar">
+      <a class="back-link" routerLink="/games">← Games</a>
+      <h1>{{ t('Vẽ & Đoán', 'Draw & Guess') }}</h1>
+      <button
+        type="button"
+        class="lang-btn"
+        (click)="toggleLang()"
+        [attr.aria-label]="t('Chuyển sang tiếng Anh', 'Switch to Vietnamese')"
+      >
+        {{ lang() === 'vi' ? 'VN' : 'EN' }}
+      </button>
+    </header>
+
+    @switch (phase()) {
+      @case ('setup') {
+        <div class="panel setup">
+          <p class="intro">
+            {{
+              t(
+                'Chơi cùng nhau trên một thiết bị: một người vẽ, người còn lại đoán!',
+                'Pass & Play on one device: one partner draws, the other guesses out loud!'
+              )
+            }}
+          </p>
+
+          <div class="names-grid">
+            <label>
+              <span>{{ t('Người chơi 1', 'Player 1') }}</span>
+              <input
+                id="player-1"
+                type="text"
+                maxlength="24"
+                [ngModel]="player1()"
+                (ngModelChange)="player1.set($event)"
+                placeholder="Anh"
+              />
+            </label>
+            <label>
+              <span>{{ t('Người chơi 2', 'Player 2') }}</span>
+              <input
+                id="player-2"
+                type="text"
+                maxlength="24"
+                [ngModel]="player2()"
+                (ngModelChange)="player2.set($event)"
+                placeholder="Em"
+              />
+            </label>
+          </div>
+
+          <div class="option-group">
+            <span class="group-label">{{ t('Số lượt chơi', 'Rounds') }}</span>
+            <div class="chip-row">
+              @for (r of roundOptions; track r) {
+                <button
+                  type="button"
+                  class="chip"
+                  [attr.aria-pressed]="totalRounds() === r"
+                  (click)="totalRounds.set(r)"
+                >
+                  {{ r }} {{ t('lượt', 'turns') }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="option-group">
+            <span class="group-label">{{ t('Thời gian mỗi lượt vẽ', 'Timer per drawing') }}</span>
+            <div class="chip-row">
+              @for (sec of timerOptions; track sec) {
+                <button
+                  type="button"
+                  class="chip"
+                  [attr.aria-pressed]="timerSeconds() === sec"
+                  (click)="timerSeconds.set(sec)"
+                >
+                  {{ sec }}s
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="option-group">
+            <span class="group-label">{{ t('Chủ đề', 'Topic pack') }}</span>
+            <div class="chip-row">
+              @for (pack of topicPacks; track pack.id) {
+                <button
+                  type="button"
+                  class="chip"
+                  [attr.aria-pressed]="topicPack() === pack.id"
+                  (click)="topicPack.set(pack.id)"
+                >
+                  {{ bi(pack.label) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="center-actions">
+            <button type="button" class="primary big-btn" (click)="startGame()">
+              {{ t('Bắt đầu chơi ♥', 'Start Game ♥') }}
+            </button>
+            @if (savedFavorites().length) {
+              <button type="button" class="quiet" (click)="showFavorites.set(!showFavorites())">
+                {{
+                  showFavorites()
+                    ? t('Ẩn tranh đã lưu', 'Hide saved favorites')
+                    : t('Tranh yêu thích (' + savedFavorites().length + ')', 'Saved favorites (' + savedFavorites().length + ')')
+                }}
+              </button>
+            }
+          </div>
+
+          @if (showFavorites() && savedFavorites().length) {
+            <div class="fav-section">
+              <h3>{{ t('Kỷ niệm đã lưu', 'Saved Favorites') }}</h3>
+              <div class="gallery-grid">
+                @for (fav of savedFavorites(); track fav.id) {
+                  <figure class="gallery-card">
+                    <img [src]="fav.imageDataUrl" [alt]="bi(fav.topic.text)" />
+                    <figcaption>
+                      <strong>{{ bi(fav.topic.text) }}</strong>
+                      <span>{{ t('Vẽ bởi', 'Drawn by') }} {{ fav.drawerName }}</span>
+                      <div class="card-actions">
+                        <button type="button" class="quiet" (click)="downloadDrawing(fav)">
+                          {{ t('Tải ảnh', 'Download') }}
+                        </button>
+                        <button type="button" class="quiet" (click)="removeFavorite(fav.id)">
+                          {{ t('Bỏ lưu', 'Remove') }}
+                        </button>
+                      </div>
+                    </figcaption>
+                  </figure>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('handoff') {
+        <div class="panel handoff">
+          <div class="turn-pill">
+            {{ t('Lượt', 'Turn') }} {{ turn() }} / {{ totalRounds() }}
+          </div>
+          <div class="score-mini">
+            <span>{{ playerNames()[0] }}: <strong>{{ scores()[0] }}</strong></span>
+            <span>♥</span>
+            <span>{{ playerNames()[1] }}: <strong>{{ scores()[1] }}</strong></span>
+          </div>
+
+          <h2>
+            {{ t('Lượt vẽ của', 'Next drawer:') }} <em>{{ drawerName() }}</em>
+          </h2>
+          <p class="privacy-note" role="status">
+            {{
+              t(
+                guesserName() + ' ơi, quay đi chỗ khác đừng nhìn lén nhé!',
+                guesserName() + ', please look away while the secret topic is revealed!'
+              )
+            }}
+          </p>
+
+          @if (!topicRevealed()) {
+            <button type="button" class="primary big-btn" (click)="revealSecretTopic()">
+              {{ t('Xem từ khóa bí mật', 'Reveal Secret Topic') }}
+            </button>
+          } @else if (currentTopic(); as topic) {
+            <div class="secret-box">
+              <span class="eyebrow">{{ t('TỪ KHÓA CỦA BẠN', 'YOUR SECRET TOPIC') }}</span>
+              <strong class="secret-word">{{ bi(topic.text) }}</strong>
+            </div>
+
+            <div class="center-actions">
+              <button
+                type="button"
+                class="quiet"
+                [disabled]="rerollsUsed() >= 1"
+                (click)="rerollTopic()"
+              >
+                {{
+                  rerollsUsed() >= 1
+                    ? t('Đã hết lượt đổi (1/1)', 'Reroll used (1/1)')
+                    : t('Đổi từ khác (còn 1 lần)', 'Reroll topic (1 left)')
+                }}
+              </button>
+              <button type="button" class="primary big-btn" (click)="startDrawing()">
+                {{ t('Bắt đầu vẽ', 'Start Drawing') }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('drawing') {
+        <div class="panel drawing-stage">
+          <div class="draw-header">
+            <span class="turn-pill">{{ drawerName() }} · {{ turn() }}/{{ totalRounds() }}</span>
+            <span
+              class="clock"
+              [class.urgent]="secondsLeft() <= 10"
+              role="timer"
+              aria-live="off"
+            >
+              ⏱ {{ secondsLeft() }}s
+            </span>
+            <button type="button" class="primary" (click)="finishDrawing()">
+              {{ t('Xong', 'Done') }}
+            </button>
+          </div>
+
+          <div class="peek-bar">
+            <button type="button" class="quiet" (click)="togglePeekTopic()">
+              {{
+                peekTopic()
+                  ? t('Ẩn từ khóa', 'Hide topic')
+                  : t('Xem lại từ khóa', 'Peek at topic')
+              }}
+            </button>
+            @if (peekTopic() && currentTopic(); as topic) {
+              <strong class="peek-word">{{ bi(topic.text) }}</strong>
+            }
+          </div>
+
+          <app-drawing-canvas [lang]="lang()" />
+        </div>
+      }
+
+      @case ('guessing') {
+        <div class="panel guessing" [class.celebrate]="celebrating()">
+          <div class="turn-pill">
+            {{ t('Đưa máy cho', 'Pass device to') }} {{ guesserName() }}
+          </div>
+          <h2>{{ t('Hãy đoán xem đây là gì nhé!', 'Look at the drawing and guess out loud!') }}</h2>
+
+          @if (currentDrawingUrl()) {
+            <img
+              class="preview-art"
+              [src]="currentDrawingUrl()"
+              [alt]="t('Bức vẽ của ' + drawerName(), 'Drawing by ' + drawerName())"
+            />
+          }
+
+          @if (!answerRevealed()) {
+            <button type="button" class="primary big-btn" (click)="revealAnswer()">
+              {{ t('Hiện đáp án', 'Reveal Answer') }}
+            </button>
+          } @else if (currentTopic(); as topic) {
+            <div class="secret-box">
+              <span class="eyebrow">{{ t('ĐÁP ÁN', 'ANSWER') }}</span>
+              <strong class="secret-word">{{ bi(topic.text) }}</strong>
+            </div>
+
+            @if (turnOutcome() === null) {
+              <div class="center-actions">
+                <button type="button" class="primary good-btn" (click)="recordOutcome(true)">
+                  {{ t('Đoán đúng rồi! (+1 điểm)', 'Guessed Right! (+1 pt)') }}
+                </button>
+                <button type="button" class="quiet miss-btn" (click)="recordOutcome(false)">
+                  {{ t('Chưa đoán ra…', 'Missed It…') }}
+                </button>
+              </div>
+            } @else if (turnOutcome() === 'guessed') {
+              <div class="celebration-box" role="status" aria-live="polite">
+                <span class="hearts-burst" aria-hidden="true">♥ ♥ ♥</span>
+                <strong>
+                  {{
+                    t(
+                      'Tuyệt vời! +1 điểm cho ' + guesserName() + '!',
+                      'Awesome! +1 point for ' + guesserName() + '!'
+                    )
+                  }}
+                </strong>
+              </div>
+              <button type="button" class="primary big-btn" (click)="nextTurn()">
+                {{
+                  turn() >= totalRounds()
+                    ? t('Xem tổng kết & Kỷ niệm', 'View Results & Gallery')
+                    : t('Lượt tiếp theo →', 'Next Turn →')
+                }}
+              </button>
+            } @else if (currentPunishment(); as punishment) {
+              <div class="punishment-card" role="status" aria-live="polite">
+                <span class="eyebrow">{{ t('THẺ PHẠT DỄ THƯƠNG', 'CUTE COUPLE PENALTY') }}</span>
+                <strong>{{ bi(punishment.text) }}</strong>
+              </div>
+              <button type="button" class="primary big-btn" (click)="nextTurn()">
+                {{
+                  turn() >= totalRounds()
+                    ? t('Xem tổng kết & Kỷ niệm', 'View Results & Gallery')
+                    : t('Lượt tiếp theo →', 'Next Turn →')
+                }}
+              </button>
+            }
+          }
+        </div>
+      }
+
+      @case ('gallery') {
+        <div class="panel gallery-view">
+          <div class="final-banner">
+            @switch (winner()) {
+              @case ('tie') {
+                <h2>{{ t('Hòa nhau thật ăn ý! ♥', 'A sweet tie! ♥') }}</h2>
+              }
+              @case (0) {
+                <h2>{{ playerNames()[0] }} {{ t('thắng rồi! ♥', 'wins! ♥') }}</h2>
+              }
+              @case (1) {
+                <h2>{{ playerNames()[1] }} {{ t('thắng rồi! ♥', 'wins! ♥') }}</h2>
+              }
+            }
+            <div class="final-scores">
+              <div class="score-tile">
+                <span>{{ playerNames()[0] }}</span>
+                <strong>{{ scores()[0] }}</strong>
+              </div>
+              <span class="score-heart" aria-hidden="true">♥</span>
+              <div class="score-tile">
+                <span>{{ playerNames()[1] }}</span>
+                <strong>{{ scores()[1] }}</strong>
+              </div>
+            </div>
+            <button type="button" class="primary big-btn" (click)="playAgain()">
+              {{ t('Chơi ván mới', 'Start New Game') }}
+            </button>
+          </div>
+
+          <h3>{{ t('Bộ sưu tập kỷ niệm', 'Memory Gallery') }}</h3>
+          <div class="gallery-grid">
+            @for (record of gallery(); track record.turn) {
+              <figure class="gallery-card">
+                <img [src]="record.imageDataUrl" [alt]="bi(record.topic.text)" />
+                <figcaption>
+                  <div class="card-top">
+                    <span class="turn-tag">#{{ record.turn }} · {{ record.drawerName }}</span>
+                    <span class="result-tag" [class.ok]="record.guessed">
+                      {{ record.guessed ? t('Đoán đúng ✓', 'Guessed ✓') : t('Chưa ra', 'Missed') }}
+                    </span>
+                  </div>
+                  <strong>{{ bi(record.topic.text) }}</strong>
+                  @if (record.punishment; as pun) {
+                    <span class="pun-note">{{ bi(pun.text) }}</span>
+                  }
+                  <div class="card-actions">
+                    <button
+                      type="button"
+                      class="quiet"
+                      [class.fav-active]="isFavorited(record)"
+                      (click)="toggleFavorite(record)"
+                    >
+                      {{ isFavorited(record) ? t('Đã yêu thích ♥', 'Saved ♥') : t('Yêu thích ♡', 'Favorite ♡') }}
+                    </button>
+                    <button type="button" class="quiet" (click)="downloadDrawing(record)">
+                      {{ t('Tải ảnh', 'Save PNG') }}
+                    </button>
+                  </div>
+                </figcaption>
+              </figure>
+            }
+          </div>
+        </div>
+      }
+    }
+  </section>
+</app-member-layout>
