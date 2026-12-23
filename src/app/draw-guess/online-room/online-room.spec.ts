@@ -197,7 +197,6 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
   }
 
   it('syncs a full 2-device room lifecycle: create, join, draw, guess, reveal, punish, swap, and gallery', async () => {
-    vi.useFakeTimers();
     const hostFixture = TestBed.createComponent(OnlineRoomHost);
     hostFixture.detectChanges();
     const hostEl = hostFixture.nativeElement as HTMLElement;
@@ -205,10 +204,10 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     // Host configures 4 turns & creates room
     buttonContaining(hostEl, '4 lượt')!.click();
     buttonContaining(hostEl, 'Tạo phòng & Lấy mã mời')!.click();
-    await vi.waitFor(() => expect(publicState).not.toBeNull());
-    hostFixture.detectChanges();
-
-    expect(hostEl.textContent).toContain('Phòng chờ 2 người');
+    await vi.waitFor(() => {
+      hostFixture.detectChanges();
+      expect(hostEl.textContent).toContain('Phòng chờ 2 người');
+    });
     expect((hostEl.querySelector('input[type="url"]') as HTMLInputElement).value).toContain(
       `room=${roomCode}`,
     );
@@ -216,7 +215,7 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     // Partner joins the room
     await roomServiceStub.joinRoom(roomCode, 'guest-uid', 'Em');
     hostFixture.detectChanges();
-    expect(hostEl.textContent).toContain('Anh ♥ Em');
+    expect(hostEl.querySelector('.muted')?.textContent).toMatch(/Anh\s+♥\s+Em/);
 
     // Host starts match -> Turn 1 Drawing (Host is Drawer)
     buttonContaining(hostEl, 'Bắt đầu chơi')!.click();
