@@ -40,7 +40,7 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
           <span class="draw-icon" aria-hidden="true">✎</span>
           <span class="game-copy">
             <strong>Draw & Guess</strong>
-            <span>Vẽ và đoán chuyền tay cùng người ấy trên một thiết bị.</span>
+            <span>Vẽ và đoán qua mã phòng trên 2 máy, hoặc chơi chuyền tay.</span>
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>

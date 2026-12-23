@@ -95,8 +95,10 @@ export class DrawingCanvas implements AfterViewInit {
     const canvas = this.pad()?.nativeElement;
     if (!canvas) return FALLBACK_DRAWING_URL;
     try {
-      const url = canvas.toDataURL('image/png');
-      return url && url !== 'data:,' ? url : FALLBACK_DRAWING_URL;
+      const webp = canvas.toDataURL('image/webp', 0.82);
+      if (webp && webp.startsWith('data:image/webp')) return webp;
+      const png = canvas.toDataURL('image/png');
+      return png && png !== 'data:,' ? png : FALLBACK_DRAWING_URL;
     } catch {
       return FALLBACK_DRAWING_URL;
     }

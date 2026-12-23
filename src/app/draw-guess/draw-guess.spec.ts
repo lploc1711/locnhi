@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { DrawGuess } from './draw-guess';
+import { DrawGuessRoomService } from './draw-guess-room.service';
 
 describe('DrawGuess Pass & Play', () => {
   const favKey = 'locnhi:draw-guess:favorites:dg-user';
@@ -22,6 +23,15 @@ describe('DrawGuess Pass & Play', () => {
             busy: signal(false),
             error: signal(null),
             signOut: vi.fn(),
+          },
+        },
+        {
+          provide: DrawGuessRoomService,
+          useValue: {
+            connection: vi.fn((cb: (online: boolean) => void) => {
+              cb(false);
+              return () => undefined;
+            }),
           },
         },
       ],
@@ -45,6 +55,10 @@ describe('DrawGuess Pass & Play', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
+    buttonContaining(element, '1 thiết bị')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect((element.querySelector('#player-1') as HTMLInputElement).value).toBe('Anh');
     expect((element.querySelector('#player-2') as HTMLInputElement).value).toBe('Em');
     expect(element.querySelector('h1')?.textContent?.trim()).toBe('Vẽ & Đoán');
@@ -61,6 +75,9 @@ describe('DrawGuess Pass & Play', () => {
     const fixture = TestBed.createComponent(DrawGuess);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
+
+    buttonContaining(element, '1 thiết bị')!.click();
+    fixture.detectChanges();
 
     // Select 4 turns & 30s timer
     buttonContaining(element, '4 lượt')!.click();

@@ -24,6 +24,59 @@ export type TimerOption = 30 | 60 | 90;
 export type BrushSize = 'sm' | 'md' | 'lg';
 export type GamePhase = 'setup' | 'handoff' | 'drawing' | 'guessing' | 'gallery';
 
+export const DRAW_ROOM_CODE = /^[0-9a-f]{24}$/;
+
+export interface RoomPlayer {
+  uid: string;
+  name: string;
+}
+
+export interface RoomSettings {
+  rounds: RoundOption;
+  timer: TimerOption;
+  pack: TopicPack;
+}
+
+export type OnlineStage = 'drawing' | 'guessing' | 'revealed' | 'scored';
+
+export interface OnlineGalleryEntry {
+  turn: number;
+  drawerSeat: 0 | 1;
+  drawerName: string;
+  guesserName: string;
+  topicId: string;
+  guessText: string;
+  imageDataUrl: string;
+  guessed: boolean;
+  punishmentId?: string;
+}
+
+export interface OnlineRoomPublic {
+  host: RoomPlayer;
+  guest?: RoomPlayer;
+  createdAt?: number;
+  settings: RoomSettings;
+  status: 'waiting' | 'playing' | 'finished';
+  turn: number;
+  drawerSeat: 0 | 1;
+  stage: OnlineStage;
+  scores: { 0: number; 1: number };
+  usedTopics?: Record<string, boolean>;
+  turnStartedAt?: number;
+  rerollsUsed: number;
+  drawingUrl?: string;
+  guessText?: string;
+  revealedTopicId?: string;
+  outcome?: 'guessed' | 'missed';
+  punishmentId?: string;
+  gallery?: Record<string, OnlineGalleryEntry>;
+}
+
+export interface OnlineRoomSecret {
+  turn: number;
+  topicId: string;
+}
+
 export interface DrawingRecord {
   turn: number;
   drawerIndex: 0 | 1;
@@ -401,4 +454,12 @@ export function pickRandomPunishment(
 export function determineWinner(scores: readonly [number, number]): 0 | 1 | 'tie' {
   if (scores[0] === scores[1]) return 'tie';
   return scores[0] > scores[1] ? 0 : 1;
+}
+
+export function findTopicById(id: string | undefined): DrawTopic | null {
+  return id ? DRAW_TOPICS.find((topic) => topic.id === id) ?? null : null;
+}
+
+export function findPunishmentById(id: string | undefined): PunishmentCard | null {
+  return id ? PUNISHMENT_CARDS.find((card) => card.id === id) ?? null : null;
 }

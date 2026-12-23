@@ -30,12 +30,13 @@ import {
   pickRandomPunishment,
 } from './draw-guess-data';
 import { DrawingCanvas } from './drawing-canvas/drawing-canvas';
+import { OnlineRoom } from './online-room/online-room';
 
 const MAX_FAVORITES = 24;
 
 @Component({
   selector: 'app-draw-guess',
-  imports: [FormsModule, RouterLink, MemberLayout, DrawingCanvas],
+  imports: [FormsModule, RouterLink, MemberLayout, DrawingCanvas, OnlineRoom],
   templateUrl: './draw-guess.html',
   styleUrl: './draw-guess.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +54,8 @@ export class DrawGuess {
   protected readonly topicPacks = TOPIC_PACKS;
 
   protected readonly lang = signal<Lang>('vi');
+  protected readonly playMode = signal<'online' | 'local'>('online');
+  protected readonly onlineActive = signal(false);
   protected readonly player1 = signal('Anh');
   protected readonly player2 = signal('Em');
   protected readonly totalRounds = signal<RoundOption>(6);

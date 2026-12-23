@@ -1,7 +1,7 @@
 :host { display: block; }
 .dg-shell { max-width: 780px; margin: auto; padding: clamp(14px, 4vw, 34px) 0 44px; color: #40243c; }
 .top-bar, .peek-bar { display: flex; align-items: center; gap: 12px; }
-.top-bar { margin-bottom: 16px; }
+.top-bar, .mode-switch { margin-bottom: 14px; }
 .back-link { color: #825071; font-weight: 700; text-decoration: none; font-size: .9rem; }
 h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.08; }
 h2, h3, .intro, .privacy-note { margin: 0; }
@@ -43,9 +43,9 @@ button:disabled { opacity: .55; cursor: default; }
 .score-tile { background: #fce9f2; border: 1px solid #efdae6; border-radius: 16px; padding: 10px 20px; min-width: 96px; }
 .score-tile strong { font-size: 1.7rem; color: #a93969; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.gallery-card { margin: 0; background: #fff5f8; border: 1px solid #eed7e3; border-radius: 16px; overflow: hidden; display: grid; }
+.gallery-card { background: #fff5f8; border: 1px solid #eed7e3; border-radius: 16px; overflow: hidden; display: grid; }
+figure { margin: 0; }
 .gallery-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-bottom: 1px solid #eed7e3; }
 .gallery-card figcaption { padding: 10px 12px; display: grid; gap: 6px; font-size: .86rem; }
 .card-top { font-size: .78rem; color: #78576d; }
 .result-tag.ok { color: #2b7a5d; font-weight: 700; }
-.pun-note { color: #8b3052; font-size: .8rem; }

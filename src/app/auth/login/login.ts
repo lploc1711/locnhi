@@ -47,10 +47,13 @@ export class Login {
     try {
       const invite = this.route.snapshot.queryParamMap.get('heartRoom') ?? '';
       const party = this.route.snapshot.queryParamMap.get('partyRoom') ?? '';
+      const draw = this.route.snapshot.queryParamMap.get('drawRoom') ?? '';
       const destination = PARTY_ROOM_CODE.test(party)
         ? this.router.createUrlTree(['/games', 'party'], { queryParams: { room: party } })
         : /^[0-9a-f]{24}$/.test(invite)
         ? this.router.createUrlTree(['/games', 'block-blast'], { queryParams: { room: invite } })
+        : /^[0-9a-f]{24}$/.test(draw)
+        ? this.router.createUrlTree(['/games', 'draw-guess'], { queryParams: { room: draw } })
         : '/home';
       if (!(await this.router.navigateByUrl(destination, { replaceUrl: true }))) {
         this.navigationError.set(true);

@@ -168,6 +168,78 @@
         }
       }
     },
+    "drawGuess": {
+      "$code": {
+        "public": {
+          ".read": "auth != null && (auth.uid === data.child('host/uid').val() || auth.uid === data.child('guest/uid').val())",
+          ".write": "(auth != null && $code.matches(/^[0-9a-f]{24}$/) && !data.exists() && newData.hasChildren(['host','settings','status','turn','drawerSeat','stage','scores','rerollsUsed']) && newData.child('host/uid').val() === auth.uid && !newData.child('guest').exists() && newData.child('status').val() === 'waiting') || (auth != null && data.exists() && (auth.uid === data.child('host/uid').val() || auth.uid === data.child('guest/uid').val()) && newData.child('host/uid').val() === data.child('host/uid').val())",
+          "host": {
+            ".validate": "newData.hasChildren(['uid','name'])",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "$other": { ".validate": false }
+          },
+          "guest": {
+            ".write": "auth != null && root.child('drawGuess').child($code).child('public/host/uid').exists() && !data.exists() && auth.uid !== root.child('drawGuess').child($code).child('public/host/uid').val() && newData.child('uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['uid','name'])",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "$other": { ".validate": false }
+          },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "settings": {
+            ".validate": "newData.hasChildren(['rounds','timer','pack'])",
+            "rounds": { ".validate": "newData.val() === 4 || newData.val() === 6 || newData.val() === 8 || newData.val() === 10" },
+            "timer": { ".validate": "newData.val() === 30 || newData.val() === 60 || newData.val() === 90" },
+            "pack": { ".validate": "newData.val() === 'all' || newData.val() === 'romantic' || newData.val() === 'funny' || newData.val() === 'daily'" },
+            "$other": { ".validate": false }
+          },
+          "status": { ".validate": "newData.val() === 'waiting' || newData.val() === 'playing' || newData.val() === 'finished'" },
+          "turn": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+          "drawerSeat": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "stage": { ".validate": "newData.val() === 'drawing' || newData.val() === 'guessing' || newData.val() === 'revealed' || newData.val() === 'scored'" },
+          "scores": {
+            "0": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+            "1": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+            "$other": { ".validate": false }
+          },
+          "rerollsUsed": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "turnStartedAt": { ".validate": "newData.isNumber()" },
+          "usedTopics": {
+            "$topicId": { ".validate": "newData.isBoolean()" }
+          },
+          "drawingUrl": { ".validate": "newData.isString() && newData.val().length <= 400000" },
+          "guessText": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+          "revealedTopicId": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+          "outcome": { ".validate": "newData.val() === 'guessed' || newData.val() === 'missed'" },
+          "punishmentId": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+          "gallery": {
+            "$turnKey": {
+              ".validate": "newData.hasChildren(['turn','drawerSeat','drawerName','guesserName','topicId','guessText','imageDataUrl','guessed'])",
+              "turn": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+              "drawerSeat": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+              "drawerName": { ".validate": "newData.isString() && newData.val().length <= 24" },
+              "guesserName": { ".validate": "newData.isString() && newData.val().length <= 24" },
+              "topicId": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "guessText": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "imageDataUrl": { ".validate": "newData.isString() && newData.val().length <= 400000" },
+              "guessed": { ".validate": "newData.isBoolean()" },
+              "punishmentId": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        },
+        "secret": {
+          ".read": "auth != null && ((root.child('drawGuess').child($code).child('public/drawerSeat').val() === 0 && auth.uid === root.child('drawGuess').child($code).child('public/host/uid').val()) || (root.child('drawGuess').child($code).child('public/drawerSeat').val() === 1 && auth.uid === root.child('drawGuess').child($code).child('public/guest/uid').val()))",
+          ".write": "auth != null && $code.matches(/^[0-9a-f]{24}$/) && ((root.child('drawGuess').child($code).child('public/drawerSeat').val() === 0 && auth.uid === root.child('drawGuess').child($code).child('public/host/uid').val()) || (root.child('drawGuess').child($code).child('public/drawerSeat').val() === 1 && auth.uid === root.child('drawGuess').child($code).child('public/guest/uid').val()))",
+          "turn": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+          "topicId": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    },
     "users": {
       "$uid": {
         "datePlans": {

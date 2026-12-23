@@ -1,0 +1,479 @@
+@if (!code()) {
+  <div class="lobby-grid">
+    <div class="panel">
+      <h2>{{ t('Tạo phòng 2 người', 'Create a Room') }}</h2>
+      <label class="field">
+        <span>{{ t('Tên của bạn (Chủ phòng)', 'Your name (Host)') }}</span>
+        <input
+          id="online-host-name"
+          type="text"
+          maxlength="24"
+          [ngModel]="hostName()"
+          (ngModelChange)="hostName.set($event)"
+          placeholder="Anh"
+        />
+      </label>
+
+      <div class="option-group">
+        <span class="group-label">{{ t('Số lượt chơi', 'Rounds') }}</span>
+        <div class="chip-row">
+          @for (r of roundOptions; track r) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="rounds() === r"
+              (click)="rounds.set(r)"
+            >
+              {{ r }} {{ t('lượt', 'turns') }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="group-label">{{ t('Thời gian vẽ', 'Drawing timer') }}</span>
+        <div class="chip-row">
+          @for (sec of timerOptions; track sec) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="timer() === sec"
+              (click)="timer.set(sec)"
+            >
+              {{ sec }}s
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="group-label">{{ t('Chủ đề', 'Topic pack') }}</span>
+        <div class="chip-row">
+          @for (item of topicPacks; track item.id) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="pack() === item.id"
+              (click)="pack.set(item.id)"
+            >
+              {{ bi(item.label) }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="primary big-btn"
+        [disabled]="busy() || !online()"
+        (click)="createRoom()"
+      >
+        {{ t('Tạo phòng & Lấy mã mời ♥', 'Create Room & Get Invite ♥') }}
+      </button>
+    </div>
+
+    <form class="panel join-panel" (ngSubmit)="joinByCode()">
+      <h2>{{ t('Tham gia phòng', 'Join Partner’s Room') }}</h2>
+      <label class="field">
+        <span>{{ t('Tên của bạn', 'Your name') }}</span>
+        <input
+          id="online-guest-name"
+          name="guestName"
+          type="text"
+          maxlength="24"
+          [ngModel]="guestName()"
+          (ngModelChange)="guestName.set($event)"
+          placeholder="Em"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('Mã phòng (24 ký tự)', 'Room code (24 chars)') }}</span>
+        <input
+          id="online-room-code"
+          name="roomCode"
+          type="text"
+          maxlength="24"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          [ngModel]="joinCode()"
+          (ngModelChange)="joinCode.set($event)"
+          [placeholder]="t('Nhập mã phòng…', 'Enter room code…')"
+        />
+      </label>
+      <button type="submit" class="quiet" [disabled]="busy() || !online()">
+        {{ t('Vào phòng', 'Join Room') }}
+      </button>
+      @if (busy() || !online()) {
+        <p class="status" role="status">
+          {{ busy() ? t('Đang mở phòng…', 'Opening room…') : t('Đang kết nối…', 'Connecting…') }}
+        </p>
+      }
+    </form>
+  </div>
+} @else if (room(); as current) {
+  @if (current.status === 'waiting') {
+    <div class="panel centered">
+      <div class="turn-pill">{{ t('Phòng chờ 2 người', 'Waiting Room') }}</div>
+      <h2>{{ t('Gửi liên kết cho người ấy nhé!', 'Share this invite with your partner!') }}</h2>
+      <p class="muted">
+        {{ current.host.name }}
+        @if (current.guest; as guest) {
+          ♥ {{ guest.name }}
+        } @else {
+          · {{ t('Đang đợi người thứ 2 vào phòng…', 'Waiting for your partner to join…') }}
+        }
+      </p>
+
+      <label class="field full">
+        <span>{{ t('Liên kết mời', 'Invite link') }}</span>
+        <input type="url" [value]="inviteUrl()" readonly (focus)="$any($event.target).select()" />
+      </label>
+
+      <div class="row-actions">
+        <button type="button" class="quiet" (click)="copyInvite()">
+          {{ t('Sao chép liên kết', 'Copy Invite Link') }}
+        </button>
+        @if (isHost() && current.guest) {
+          <button
+            type="button"
+            class="primary big-btn"
+            [disabled]="saving() || !online()"
+            (click)="startMatch()"
+          >
+            {{ t('Bắt đầu chơi ♥', 'Start Game ♥') }}
+          </button>
+        }
+        <button type="button" class="quiet" (click)="leaveRoom()">
+          {{ t('Rời phòng', 'Leave') }}
+        </button>
+      </div>
+      @if (!isHost() && current.guest) {
+        <p class="status" role="status">
+          {{ t('Đợi ' + current.host.name + ' bấm bắt đầu nhé…', 'Waiting for ' + current.host.name + ' to start…') }}
+        </p>
+      }
+      @if (notice()) {
+        <p class="status" role="status">{{ notice() }}</p>
+      }
+    </div>
+  } @else if (current.status === 'playing') {
+    <div class="panel">
+      <div class="score-bar">
+        <button type="button" class="quiet" (click)="leaveRoom()">← {{ t('Thoát', 'Leave') }}</button>
+        <div class="score-mini">
+          <span>{{ current.host.name }}: <strong>{{ current.scores[0] ?? 0 }}</strong></span>
+          <span>♥</span>
+          <span>{{ current.guest?.name ?? 'Em' }}: <strong>{{ current.scores[1] ?? 0 }}</strong></span>
+        </div>
+        <span class="turn-pill">{{ t('Lượt', 'Turn') }} {{ current.turn }}/{{ current.settings.rounds }}</span>
+      </div>
+
+      @switch (current.stage) {
+        @case ('drawing') {
+          @if (isDrawer()) {
+            <div class="draw-top">
+              <div class="secret-card">
+                <span class="eyebrow">{{ t('TỪ KHÓA BÍ MẬT', 'SECRET TOPIC') }}</span>
+                <strong class="secret-word">
+                  {{ secretTopic() ? bi(secretTopic()!.text) : t('Đang chọn từ…', 'Picking topic…') }}
+                </strong>
+              </div>
+              <div class="draw-controls">
+                <span class="clock" [class.urgent]="secondsLeft() <= 10" role="timer" aria-live="off">
+                  ⏱ {{ secondsLeft() }}s
+                </span>
+                <button
+                  type="button"
+                  class="quiet"
+                  [disabled]="current.rerollsUsed >= 1 || saving() || !online()"
+                  (click)="rerollTopic()"
+                >
+                  {{
+                    current.rerollsUsed >= 1
+                      ? t('Đã đổi (1/1)', 'Rerolled (1/1)')
+                      : t('Đổi từ (1 lần)', 'Reroll Topic (1)')
+                  }}
+                </button>
+                <button
+                  type="button"
+                  class="primary"
+                  [disabled]="saving() || !online()"
+                  (click)="sendDrawing()"
+                >
+                  {{ t('Gửi tranh', 'Send Drawing') }}
+                </button>
+              </div>
+            </div>
+            <app-drawing-canvas [lang]="lang()" />
+          } @else {
+            <div class="centered wait-box" role="status">
+              <span class="wait-icon" aria-hidden="true">✎</span>
+              <h2>
+                {{
+                  t(
+                    drawerName() + ' đang vẽ kiệt tác, đợi xíu nhé…',
+                    drawerName() + ' is working on a masterpiece, hang tight…'
+                  )
+                }}
+              </h2>
+              <p class="muted">
+                {{ t('Thời gian còn lại:', 'Time left:') }} <strong>{{ secondsLeft() }}s</strong>
+              </p>
+            </div>
+          }
+        }
+
+        @case ('guessing') {
+          <div class="centered">
+            @if (current.drawingUrl) {
+              <img
+                class="preview-art"
+                [src]="current.drawingUrl"
+                [alt]="t('Bức vẽ của ' + drawerName(), 'Drawing by ' + drawerName())"
+              />
+            }
+            @if (!isDrawer()) {
+              @if (!current.guessText) {
+                <form class="guess-form" (ngSubmit)="lockInGuess()">
+                  <label class="field">
+                    <span>{{ t('Bạn đoán đây là gì?', 'What did ' + drawerName() + ' draw?') }}</span>
+                    <input
+                      id="online-guess-input"
+                      name="guessText"
+                      type="text"
+                      maxlength="200"
+                      [ngModel]="guessInput()"
+                      (ngModelChange)="guessInput.set($event)"
+                      [placeholder]="t('Nhập câu trả lời của bạn…', 'Type your guess…')"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    class="primary big-btn"
+                    [disabled]="!guessInput().trim() || saving() || !online()"
+                  >
+                    {{ t('Chốt đáp án', 'Lock In Guess') }}
+                  </button>
+                </form>
+              } @else {
+                <div class="secret-card">
+                  <span class="eyebrow">{{ t('ĐÁP ÁN BẠN ĐÃ CHỐT', 'YOUR LOCKED GUESS') }}</span>
+                  <strong>{{ current.guessText }}</strong>
+                </div>
+                <p class="status" role="status">
+                  {{
+                    t(
+                      'Đã chốt đáp án! Đang đợi ' + drawerName() + ' mở kết quả…',
+                      'Guess locked in! Waiting for ' + drawerName() + ' to reveal…'
+                    )
+                  }}
+                </p>
+              }
+            } @else {
+              @if (!current.guessText) {
+                <p class="status" role="status">
+                  {{
+                    t(
+                      'Đã gửi tranh! Đang đợi ' + guesserName() + ' nhập đáp án…',
+                      'Drawing sent! Waiting for ' + guesserName() + ' to lock in a guess…'
+                    )
+                  }}
+                </p>
+              } @else {
+                <p class="status" role="status">
+                  {{
+                    t(
+                      guesserName() + ' đã chốt đáp án! Bấm để hai máy cùng xem kết quả.',
+                      guesserName() + ' locked in a guess! Tap to reveal on both devices.'
+                    )
+                  }}
+                </p>
+                <button
+                  type="button"
+                  class="primary big-btn"
+                  [disabled]="saving() || !online()"
+                  (click)="revealAnswer()"
+                >
+                  {{ t('Mở đáp án', 'Reveal Answer') }}
+                </button>
+              }
+            }
+          </div>
+        }
+
+        @case ('revealed') {
+          <div class="centered">
+            @if (current.drawingUrl) {
+              <img
+                class="preview-art"
+                [src]="current.drawingUrl"
+                [alt]="t('Bức vẽ của ' + drawerName(), 'Drawing by ' + drawerName())"
+              />
+            }
+            <div class="compare-grid">
+              <div class="secret-card">
+                <span class="eyebrow">{{ t('TỪ KHÓA GỐC', 'SECRET TOPIC') }}</span>
+                <strong>{{ revealedTopic() ? bi(revealedTopic()!.text) : '' }}</strong>
+              </div>
+              <div class="secret-card">
+                <span class="eyebrow">{{ guesserName() }} {{ t('ĐÃ ĐOÁN', 'GUESSED') }}</span>
+                <strong>{{ current.guessText }}</strong>
+              </div>
+            </div>
+
+            @if (isDrawer()) {
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="primary good-btn"
+                  [disabled]="saving() || !online()"
+                  (click)="confirmOutcome(true)"
+                >
+                  {{ t('Đoán đúng rồi! (+1 điểm)', 'Guessed Right! (+1 pt)') }}
+                </button>
+                <button
+                  type="button"
+                  class="quiet miss-btn"
+                  [disabled]="saving() || !online()"
+                  (click)="confirmOutcome(false)"
+                >
+                  {{ t('Chưa đoán ra…', 'Missed It…') }}
+                </button>
+              </div>
+            } @else {
+              <p class="status" role="status">
+                {{ t('Đợi ' + drawerName() + ' xác nhận kết quả nhé…', 'Waiting for ' + drawerName() + ' to confirm…') }}
+              </p>
+            }
+          </div>
+        }
+
+        @case ('scored') {
+          <div class="centered">
+            @if (current.drawingUrl) {
+              <img
+                class="preview-art"
+                [src]="current.drawingUrl"
+                [alt]="t('Bức vẽ của ' + drawerName(), 'Drawing by ' + drawerName())"
+              />
+            }
+            <div class="compare-grid">
+              <div class="secret-card">
+                <span class="eyebrow">{{ t('TỪ KHÓA GỐC', 'SECRET TOPIC') }}</span>
+                <strong>{{ revealedTopic() ? bi(revealedTopic()!.text) : '' }}</strong>
+              </div>
+              <div class="secret-card">
+                <span class="eyebrow">{{ guesserName() }} {{ t('ĐÃ ĐOÁN', 'GUESSED') }}</span>
+                <strong>{{ current.guessText }}</strong>
+              </div>
+            </div>
+
+            @if (current.outcome === 'guessed') {
+              <div class="celebration-box" role="status" aria-live="polite">
+                <span class="hearts-burst" aria-hidden="true">♥ ♥ ♥</span>
+                <strong>
+                  {{ t('Tuyệt vời! +1 điểm cho ' + guesserName() + '!', 'Awesome! +1 point for ' + guesserName() + '!') }}
+                </strong>
+              </div>
+            } @else if (punishment(); as pun) {
+              <div class="punishment-card" role="status" aria-live="polite">
+                <span class="eyebrow">{{ t('THẺ PHẠT DỄ THƯƠNG', 'CUTE COUPLE PENALTY') }}</span>
+                <strong>{{ bi(pun.text) }}</strong>
+              </div>
+            }
+
+            <button
+              type="button"
+              class="primary big-btn"
+              [disabled]="saving() || !online()"
+              (click)="nextTurn()"
+            >
+              {{
+                current.turn >= current.settings.rounds
+                  ? t('Xem tổng kết & Kỷ niệm', 'View Results & Gallery')
+                  : t('Lượt tiếp theo →', 'Next Turn →')
+              }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  } @else if (current.status === 'finished') {
+    <div class="panel">
+      <div class="centered final-banner">
+        @switch (winner()) {
+          @case ('tie') {
+            <h2>{{ t('Hòa nhau thật ăn ý! ♥', 'A sweet tie! ♥') }}</h2>
+          }
+          @case (0) {
+            <h2>{{ current.host.name }} {{ t('thắng rồi! ♥', 'wins! ♥') }}</h2>
+          }
+          @case (1) {
+            <h2>{{ current.guest?.name ?? 'Em' }} {{ t('thắng rồi! ♥', 'wins! ♥') }}</h2>
+          }
+        }
+        <div class="score-mini">
+          <div class="score-tile">
+            <span>{{ current.host.name }}</span>
+            <strong>{{ current.scores[0] ?? 0 }}</strong>
+          </div>
+          <span>♥</span>
+          <div class="score-tile">
+            <span>{{ current.guest?.name ?? 'Em' }}</span>
+            <strong>{{ current.scores[1] ?? 0 }}</strong>
+          </div>
+        </div>
+        <div class="row-actions">
+          @if (isHost()) {
+            <button type="button" class="primary big-btn" [disabled]="saving() || !online()" (click)="startMatch()">
+              {{ t('Chơi ván mới', 'Start New Game') }}
+            </button>
+          }
+          <button type="button" class="quiet" (click)="leaveRoom()">
+            {{ t('Rời phòng', 'Leave Room') }}
+          </button>
+        </div>
+      </div>
+
+      <h3>{{ t('Bộ sưu tập kỷ niệm', 'Memory Gallery') }}</h3>
+      <div class="gallery-grid">
+        @for (entry of galleryEntries(); track entry.turn) {
+          <figure class="gallery-card">
+            <img [src]="entry.imageDataUrl" [alt]="topicFor(entry.topicId) ? bi(topicFor(entry.topicId)!.text) : ''" />
+            <figcaption>
+              <div class="card-top">
+                <span>#{{ entry.turn }} · {{ entry.drawerName }}</span>
+                <span class="result-tag" [class.ok]="entry.guessed">
+                  {{ entry.guessed ? t('Đoán đúng ✓', 'Guessed ✓') : t('Chưa ra', 'Missed') }}
+                </span>
+              </div>
+              <strong>{{ topicFor(entry.topicId) ? bi(topicFor(entry.topicId)!.text) : '' }}</strong>
+              <span class="guess-note">{{ t('Đoán:', 'Guess:') }} {{ entry.guessText }}</span>
+              @if (punishmentFor(entry.punishmentId); as pun) {
+                <span class="pun-note">{{ bi(pun.text) }}</span>
+              }
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="quiet"
+                  [class.fav-active]="isFavorited(entry)"
+                  (click)="toggleFavorite(entry)"
+                >
+                  {{ isFavorited(entry) ? t('Đã yêu thích ♥', 'Saved ♥') : t('Yêu thích ♡', 'Favorite ♡') }}
+                </button>
+                <button type="button" class="quiet" (click)="downloadDrawing(entry)">
+                  {{ t('Tải ảnh', 'Save PNG') }}
+                </button>
+              </div>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+  }
+}
+
+@if (error()) {
+  <p class="error-note" role="alert">{{ error() }}</p>
+}

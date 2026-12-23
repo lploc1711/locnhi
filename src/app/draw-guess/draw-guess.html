@@ -1,4 +1,4 @@
-<app-member-layout [focusMode]="phase() !== 'setup' && phase() !== 'gallery'">
+<app-member-layout [focusMode]="onlineActive() || (playMode() === 'local' && phase() !== 'setup' && phase() !== 'gallery')">
   <section class="dg-shell" [attr.aria-label]="t('Vẽ và Đoán', 'Draw & Guess')">
     <header class="top-bar">
       <a class="back-link" routerLink="/games">← Games</a>
@@ -13,6 +13,30 @@
       </button>
     </header>
 
+    @if (!onlineActive() && phase() === 'setup') {
+      <div class="chip-row mode-switch" role="group" [attr.aria-label]="t('Chế độ chơi', 'Play mode')">
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="playMode() === 'online'"
+          (click)="playMode.set('online')"
+        >
+          {{ t('2 thiết bị · Mã phòng', '2 Devices · Room') }}
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="playMode() === 'local'"
+          (click)="playMode.set('local')"
+        >
+          {{ t('1 thiết bị · Chuyền tay', '1 Device · Pass & Play') }}
+        </button>
+      </div>
+    }
+
+    @if (playMode() === 'online') {
+      <app-online-room [lang]="lang()" (activeChange)="onlineActive.set($event)" />
+    } @else {
     @switch (phase()) {
       @case ('setup') {
         <div class="panel setup">
@@ -363,6 +387,7 @@
           </div>
         </div>
       }
+    }
     }
   </section>
 </app-member-layout>
