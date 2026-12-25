@@ -1,0 +1,77 @@
+:host { display: block; }
+.dojo-page { max-width: 1120px; margin: auto; padding: 8px 0 18px; }
+.stage {
+  position: relative; width: 100%; height: clamp(460px, 78dvh, 720px);
+  border-radius: 22px; overflow: hidden; border: 4px solid #3c2110;
+  background: #5a351c; box-shadow: 0 16px 38px rgba(32, 16, 6, 0.35);
+}
+.game-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.hud {
+  position: absolute; inset: 0 0 auto; padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none; z-index: 4;
+}
+.hud button { pointer-events: auto; }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 10px; }
+.hud-left { flex-direction: column; align-items: flex-start; gap: 6px; }
+.score-box { display: grid; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65); }
+.score-num { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 900; line-height: 1; color: #ffe066; }
+.best-line { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: #f6dfc0; }
+.power-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { padding: 3px 9px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; color: #24130a; }
+.badge.freeze { background: #8ee7ff; }
+.badge.frenzy { background: #ff7a45; color: #fff; }
+.badge.double { background: #ffd43b; }
+.lives { display: flex; gap: 6px; }
+.life-x { font-size: 1.55rem; font-weight: 900; color: rgba(255, 232, 200, 0.35); text-shadow: 0 2px 4px #0008; }
+.life-x.lost { color: #ff3b3b; }
+.timer {
+  padding: 5px 12px; border-radius: 12px; background: rgba(34, 17, 7, 0.68);
+  color: #fff3d6; font-size: 1.25rem; font-weight: 900; border: 1px solid #8a5a32;
+}
+.timer.low { color: #ff6b6b; border-color: #ff6b6b; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 11px; border: 1px solid #9d6a3e;
+  background: rgba(44, 22, 9, 0.78); color: #fff2d6; font-size: 1rem; cursor: pointer;
+}
+.overlay {
+  position: absolute; inset: 0; z-index: 6; padding: 18px;
+  display: grid; place-items: center; background: rgba(28, 13, 5, 0.56);
+}
+.dojo-panel, .dialog-card {
+  width: min(680px, 100%); max-height: 92%; overflow: auto;
+  padding: clamp(18px, 4vw, 28px); border-radius: 22px; text-align: center;
+  background: linear-gradient(160deg, #5c3419, #3f210e); color: #fff2d9;
+  border: 2px solid #b88248; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.dialog-card { width: min(400px, 100%); }
+.back-link { display: inline-block; margin-bottom: 6px; color: #f6cd8c; font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.7rem); color: #ffe07d; text-shadow: 0 3px 0 #2b1407; }
+h2 { margin: 0 0 6px; font-size: 1.75rem; color: #ffe07d; }
+.subtitle { margin: 6px 0 18px; color: #ead0ad; font-size: 0.94rem; }
+.mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.mode-card {
+  display: grid; gap: 6px; justify-items: center; padding: 16px 12px;
+  border-radius: 16px; border: 2px solid #9d6d3b; background: rgba(34, 17, 7, 0.62);
+  color: #fff2d9; cursor: pointer; font: inherit;
+}
+.mode-card:hover { transform: translateY(-2px); border-color: #ffd46b; }
+.mode-icon { font-size: 2.2rem; }
+.mode-card strong { font-size: 1.15rem; color: #ffe07d; }
+.mode-desc { font-size: 0.8rem; color: #e6c9a2; line-height: 1.35; }
+.mode-best { margin-top: 2px; font-size: 0.78rem; font-weight: 800; color: #8be6b0; }
+.mute-pill, .dojo-btn {
+  padding: 9px 18px; border-radius: 12px; border: 1px solid #b88248;
+  background: rgba(34, 17, 7, 0.75); color: #fff2d9; font-weight: 700; cursor: pointer;
+}
+.dojo-btn.primary { background: #d95d24; border-color: #ff9c5e; color: #fff; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.new-best { display: inline-block; margin-bottom: 10px; padding: 3px 12px; border-radius: 99px; background: #ffd43b; color: #3a1f0a; font-weight: 900; font-size: 0.85rem; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.stat { padding: 10px; border-radius: 12px; background: rgba(34, 17, 7, 0.55); border: 1px solid #8a5a32; display: grid; }
+.stat span { font-size: 0.76rem; color: #e6c9a2; }
+.stat strong { font-size: 1.45rem; color: #ffe07d; }
+@media (max-width: 640px) {
+  .stage { height: clamp(440px, 74dvh, 620px); border-radius: 14px; }
+  .mode-grid { grid-template-columns: 1fr; }
+}

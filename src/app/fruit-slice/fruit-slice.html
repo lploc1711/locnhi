@@ -1,0 +1,149 @@
+<app-member-layout [focusMode]="true">
+  <section class="dojo-page" aria-label="Fruit Slice Dojo">
+    <div class="stage" #stage>
+      <canvas
+        #gameCanvas
+        class="game-canvas"
+        aria-label="Khu vực chém hoa quả"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerCancel($event)"
+      ></canvas>
+
+      @if (screen() === 'playing' || screen() === 'paused') {
+        <header class="hud">
+          <div class="hud-left">
+            <div class="score-box">
+              <span class="score-num" aria-label="Điểm hiện tại">{{ score() }}</span>
+              <span class="best-line">BEST {{ currentBest() }}</span>
+            </div>
+            <div class="power-badges">
+              @if (freezeTimer() > 0) {
+                <span class="badge freeze">❄ {{ freezeTimer().toFixed(1) }}s</span>
+              }
+              @if (frenzyTimer() > 0) {
+                <span class="badge frenzy">🔥 FRENZY</span>
+              }
+              @if (doubleTimer() > 0) {
+                <span class="badge double">2× {{ doubleTimer().toFixed(1) }}s</span>
+              }
+            </div>
+          </div>
+
+          <div class="hud-right">
+            @if (mode() === 'classic') {
+              <div class="lives" [attr.aria-label]="'Còn ' + lives() + ' mạng'">
+                @for (slot of lifeSlots; track slot) {
+                  <span class="life-x" [class.lost]="slot > lives()" aria-hidden="true">✕</span>
+                }
+              </div>
+            } @else {
+              <div class="timer" [class.low]="timeLeft() <= 10" role="timer">
+                {{ formattedTime() }}
+              </div>
+            }
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="sound.toggleMute()"
+              [attr.aria-label]="sound.muted() ? 'Bật âm thanh' : 'Tắt âm thanh'"
+            >
+              {{ sound.muted() ? '🔇' : '🔊' }}
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="togglePause()"
+              [attr.aria-label]="screen() === 'paused' ? 'Tiếp tục' : 'Tạm dừng'"
+            >
+              {{ screen() === 'paused' ? '▶' : '❚❚' }}
+            </button>
+          </div>
+        </header>
+      }
+
+      @if (screen() === 'menu') {
+        <div class="overlay menu-overlay">
+          <div class="dojo-panel">
+            <a class="back-link" routerLink="/games">← Kho trò chơi</a>
+            <h1>Fruit Slice Dojo</h1>
+            <p class="subtitle">Chém hoa quả trên võ đường gỗ · Kéo chuột hoặc vuốt để chém!</p>
+
+            <div class="mode-grid">
+              <button type="button" class="mode-card classic" (click)="startGame('classic')">
+                <span class="mode-icon" aria-hidden="true">🍉</span>
+                <strong>Classic</strong>
+                <span class="mode-desc">3 mạng (✕ ✕ ✕). Tránh bom &amp; đừng để rơi quả!</span>
+                <span class="mode-best">Best: {{ bestScores().classic }}</span>
+              </button>
+              <button type="button" class="mode-card zen" (click)="startGame('zen')">
+                <span class="mode-icon" aria-hidden="true">🥝</span>
+                <strong>Zen</strong>
+                <span class="mode-desc">90 giây không bom, thỏa sức chém combo!</span>
+                <span class="mode-best">Best: {{ bestScores().zen }}</span>
+              </button>
+              <button type="button" class="mode-card arcade" (click)="startGame('arcade')">
+                <span class="mode-icon" aria-hidden="true">🍌</span>
+                <strong>Arcade</strong>
+                <span class="mode-desc">60 giây + chuối đặc biệt. Chém bom −10 điểm.</span>
+                <span class="mode-best">Best: {{ bestScores().arcade }}</span>
+              </button>
+            </div>
+
+            <button type="button" class="mute-pill" (click)="sound.toggleMute()">
+              {{ sound.muted() ? '🔇 Âm thanh: Tắt' : '🔊 Âm thanh: Bật' }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (screen() === 'paused') {
+        <div class="overlay" role="dialog" aria-modal="true" aria-label="Tạm dừng">
+          <div class="dialog-card">
+            <h2>Tạm dừng</h2>
+            <p class="subtitle">Nhấn Esc hoặc P để tiếp tục</p>
+            <div class="dialog-actions">
+              <button type="button" class="dojo-btn primary" (click)="togglePause()">Tiếp tục</button>
+              <button type="button" class="dojo-btn" (click)="playAgain()">Chơi lại</button>
+              <button type="button" class="dojo-btn" (click)="returnToMenu()">Chọn chế độ</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (screen() === 'gameover') {
+        <div class="overlay" role="dialog" aria-modal="true" aria-label="Kết thúc ván">
+          <div class="dialog-card">
+            <h2>Kết thúc!</h2>
+            @if (isNewBest()) {
+              <span class="new-best">★ Kỷ lục mới!</span>
+            }
+            <div class="stat-grid">
+              <div class="stat">
+                <span>Điểm</span>
+                <strong>{{ score() }}</strong>
+              </div>
+              <div class="stat">
+                <span>Kỷ lục</span>
+                <strong>{{ currentBest() }}</strong>
+              </div>
+              <div class="stat">
+                <span>Max Combo</span>
+                <strong>{{ maxCombo() }}</strong>
+              </div>
+              <div class="stat">
+                <span>Đã chém</span>
+                <strong>{{ fruitsSliced() }}</strong>
+              </div>
+            </div>
+            <div class="dialog-actions">
+              <button type="button" class="dojo-btn primary" (click)="playAgain()">Chơi lại</button>
+              <button type="button" class="dojo-btn" (click)="returnToMenu()">Đổi chế độ</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</app-member-layout>

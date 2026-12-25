@@ -62,6 +62,14 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
+        <a class="game-card fruit-card" routerLink="/games/fruit-slice">
+          <span class="fruit-icon" aria-hidden="true">🍉</span>
+          <span class="game-copy">
+            <strong>Fruit Slice Dojo</strong>
+            <span>Chém hoa quả trên nền võ đường gỗ với 3 chế độ Classic, Zen và Arcade.</span>
+            <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </section>
     </app-member-layout>
   `,
@@ -75,13 +83,14 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
       color: #40243c; background: #fff7fb; text-decoration: none;
       box-shadow: 0 8px 22px #54264410;
     }
-    .party-card, .wheel-card, .draw-card, .oaq-card, .caro-card { margin-top: 14px; }
-    .party-icon, .draw-icon, .oaq-icon, .caro-icon {
+    .party-card, .wheel-card, .draw-card, .oaq-card, .caro-card, .fruit-card { margin-top: 14px; }
+    .party-icon, .draw-icon, .oaq-icon, .caro-icon, .fruit-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; color: #82395f; background: #f2dce8; font-size: clamp(2rem, 7vw, 3rem);
     }
     .draw-icon { background: #fce9d8; color: #9c4a6b; }
     .oaq-icon { background: #f1dec4; color: #6e3d19; }
+    .fruit-icon { background: #6b3f22; }
     .caro-icon {
       grid-template-columns: 1fr 1fr; padding: 12px; gap: 4px; background: #fff0f6;
       border: 1px solid #efd0df; font-size: clamp(1.1rem, 3.5vw, 1.6rem); font-weight: 800;
