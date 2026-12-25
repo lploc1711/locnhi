@@ -1,0 +1,133 @@
+<app-member-layout [focusMode]="true">
+  <main class="caro-page">
+    <header class="caro-header">
+      <div class="title-row">
+        <a class="back-link" routerLink="/games">← Kho trò chơi</a>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Chế độ chơi">
+            <button type="button" [class.active]="mode() === 'ai'" (click)="setMode('ai')">
+              1 Người (vs AI)
+            </button>
+            <button type="button" [class.active]="mode() === 'pvp'" (click)="setMode('pvp')">
+              2 Người
+            </button>
+          </div>
+
+          @if (mode() === 'ai') {
+            <div class="seg" role="group" aria-label="Độ khó AI">
+              <button
+                type="button"
+                [class.active]="difficulty() === 'easy'"
+                (click)="setDifficulty('easy')"
+              >
+                Dễ
+              </button>
+              <button
+                type="button"
+                [class.active]="difficulty() === 'medium'"
+                (click)="setDifficulty('medium')"
+              >
+                Thường
+              </button>
+              <button
+                type="button"
+                [class.active]="difficulty() === 'hard'"
+                (click)="setDifficulty('hard')"
+              >
+                Khó
+              </button>
+            </div>
+          }
+
+          <div class="seg" role="group" aria-label="Luật chặn hai đầu">
+            <button
+              type="button"
+              [class.active]="ruleMode() === 'blocked-ends'"
+              (click)="setRuleMode('blocked-ends')"
+            >
+              Chặn 2 đầu
+            </button>
+            <button
+              type="button"
+              [class.active]="ruleMode() === 'freestyle'"
+              (click)="setRuleMode('freestyle')"
+            >
+              Tự do
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-row">
+        <h1>Caro Infinite Zone</h1>
+        <div class="actions">
+          <button
+            type="button"
+            class="ctrl-btn"
+            [class.active]="confirmPlacement()"
+            (click)="toggleConfirmPlacement()"
+            title="Chạm 2 lần để tránh đặt nhầm trên màn hình nhỏ"
+          >
+            {{ confirmPlacement() ? '✓ Xác nhận đặt' : 'Đặt 1 chạm' }}
+          </button>
+          <button type="button" class="ctrl-btn" [disabled]="!canUndo()" (click)="undo()">
+            ↶ Đi lại
+          </button>
+          <button type="button" class="ctrl-btn" (click)="sound.toggleMute()">
+            {{ sound.muted() ? '🔇 Tắt tiếng' : '🔊 Âm thanh' }}
+          </button>
+          <button type="button" class="ctrl-btn" (click)="toggleRules()">📖 Luật chơi</button>
+          <button type="button" class="ctrl-btn primary" (click)="newGame()">↻ Ván mới</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Thông tin trận đấu">
+      <div class="score-card x-card" [class.turn]="!state().winner && state().currentTurn === 'X'">
+        <span class="mark mark-x" aria-hidden="true">✕</span>
+        <div class="card-copy">
+          <strong>{{ p1Label() }}</strong>
+          <span>{{ xCount() }} quân · Thắng: {{ seriesScore().X }}</span>
+        </div>
+      </div>
+
+      <div class="status-banner" role="status" aria-live="polite">
+        {{ statusMessage() }}
+      </div>
+
+      <div class="score-card o-card" [class.turn]="!state().winner && state().currentTurn === 'O'">
+        <span class="mark mark-o" aria-hidden="true">○</span>
+        <div class="card-copy">
+          <strong>{{ p2Label() }}</strong>
+          <span>{{ oCount() }} quân · Thắng: {{ seriesScore().O }}</span>
+        </div>
+      </div>
+    </section>
+
+    <app-caro-board
+      [state]="state()"
+      [interactive]="isHumanTurn()"
+      [confirmPlacement]="confirmPlacement()"
+      (placeMove)="onPlaceMove($event)"
+    />
+
+    @if (state().winner) {
+      <section class="gameover-card" role="region" aria-label="Kết quả ván đấu">
+        <h2>{{ winnerBanner() }}</h2>
+        <p>
+          Tỉ số loạt đấu: {{ p1Label() }} ({{ seriesScore().X }}) — {{ p2Label() }} ({{
+            seriesScore().O
+          }}) · {{ state().moves.length }} nước đi
+        </p>
+        <div class="go-actions">
+          <button type="button" class="ctrl-btn" (click)="undo()">↶ Đi lại nước cuối</button>
+          <button type="button" class="ctrl-btn primary" (click)="newGame()">Chơi ván mới</button>
+        </div>
+      </section>
+    }
+
+    @if (showRules()) {
+      <app-caro-rules (close)="toggleRules()" />
+    }
+  </main>
+</app-member-layout>

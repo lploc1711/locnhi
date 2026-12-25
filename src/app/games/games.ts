@@ -52,6 +52,16 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
+        <a class="game-card caro-card" routerLink="/games/caro">
+          <span class="caro-icon" aria-hidden="true">
+            <span class="cx">✕</span><span class="co">○</span><span class="co">○</span><span class="cx">✕</span>
+          </span>
+          <span class="game-copy">
+            <strong>Caro Infinite Zone</strong>
+            <span>Cờ caro trên bàn cờ vô cực, kéo thả tự do và đấu trí cùng AI hoặc 2 người.</span>
+            <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </section>
     </app-member-layout>
   `,
@@ -65,13 +75,19 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
       color: #40243c; background: #fff7fb; text-decoration: none;
       box-shadow: 0 8px 22px #54264410;
     }
-    .party-card, .wheel-card, .draw-card, .oaq-card { margin-top: 14px; }
-    .party-icon, .draw-icon, .oaq-icon {
+    .party-card, .wheel-card, .draw-card, .oaq-card, .caro-card { margin-top: 14px; }
+    .party-icon, .draw-icon, .oaq-icon, .caro-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; color: #82395f; background: #f2dce8; font-size: clamp(2rem, 7vw, 3rem);
     }
     .draw-icon { background: #fce9d8; color: #9c4a6b; }
     .oaq-icon { background: #f1dec4; color: #6e3d19; }
+    .caro-icon {
+      grid-template-columns: 1fr 1fr; padding: 12px; gap: 4px; background: #fff0f6;
+      border: 1px solid #efd0df; font-size: clamp(1.1rem, 3.5vw, 1.6rem); font-weight: 800;
+    }
+    .caro-icon .cx { color: #c92a5e; }
+    .caro-icon .co { color: #1d6fa5; }
     .wheel-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; background: #f9eaf2;

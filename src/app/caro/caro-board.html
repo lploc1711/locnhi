@@ -1,0 +1,81 @@
+<div class="board-shell" #shell>
+  <canvas
+    #boardCanvas
+    class="caro-canvas"
+    tabindex="0"
+    role="application"
+    aria-label="Bàn cờ Caro vô cực. Kéo để di chuyển, cuộn để thu phóng, phím mũi tên và Enter để đặt quân."
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel($event)"
+    (pointerleave)="onPointerLeave()"
+    (wheel)="onWheel($event)"
+    (keydown)="onKeyDown($event)"
+  ></canvas>
+
+  <div class="overlay top-left" aria-live="polite">
+    <span class="pill">
+      @if (state().bounds; as b) {
+        Vùng: <strong>{{ b.width }}×{{ b.height }}</strong> · {{ state().moves.length }} quân
+      } @else {
+        Bàn vô cực · 0 quân
+      }
+    </span>
+    @if (activeDisplayCoord(); as c) {
+      <span class="pill coord">({{ c.x }}, {{ c.y }})</span>
+    }
+  </div>
+
+  <div class="overlay top-right" role="toolbar" aria-label="Điều khiển góc nhìn">
+    <div class="zoom-group">
+      <button type="button" (click)="zoomOut()" aria-label="Thu nhỏ">−</button>
+      <span class="zoom-pct">{{ zoomPercent() }}%</span>
+      <button type="button" (click)="zoomIn()" aria-label="Phóng to">+</button>
+    </div>
+    <button type="button" class="tool-btn" (click)="recenterOnLastMove()" title="Về tâm (C)">
+      ◎ Tâm
+    </button>
+    <button
+      type="button"
+      class="tool-btn"
+      [disabled]="!state().bounds"
+      (click)="fitZone()"
+      title="Xem toàn bộ vùng đã đánh"
+    >
+      ⤢ Toàn cảnh
+    </button>
+  </div>
+
+  @if (offscreenIndicator(); as ind) {
+    <button
+      type="button"
+      class="compass-btn"
+      (click)="recenterOnLastMove()"
+      [attr.aria-label]="'Nhảy tới nước đi gần nhất tại ' + ind.coord.x + ', ' + ind.coord.y"
+    >
+      <span>{{ ind.arrow }}</span> Nước cuối ({{ ind.coord.x }}, {{ ind.coord.y }})
+    </button>
+  }
+
+  @if (confirmPlacement() && pendingCell(); as p) {
+    <div class="confirm-bar" role="group" aria-label="Xác nhận nước đi">
+      <span>Đặt <strong>{{ state().currentTurn }}</strong> tại ({{ p.x }}, {{ p.y }})?</span>
+      <button type="button" class="confirm-ok" (click)="confirmPending()">Đặt quân</button>
+      <button type="button" class="confirm-cancel" (click)="cancelPending()">Hủy</button>
+    </div>
+  }
+
+  @if (state().moves.length > 0) {
+    <div class="minimap-wrap" title="Bấm vào bản đồ nhỏ để nhảy tới vùng đó">
+      <canvas
+        #minimapCanvas
+        class="minimap-canvas"
+        width="108"
+        height="84"
+        aria-label="Bản đồ vùng đã đánh"
+        (click)="onMinimapClick($event)"
+      ></canvas>
+    </div>
+  }
+</div>

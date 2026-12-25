@@ -29,4 +29,8 @@ export const gamesRoutes: Routes = [
     path: 'o-an-quan',
     loadChildren: () => import('../o-an-quan/o-an-quan.routes').then(m => m.oAnQuanRoutes),
   },
+  {
+    path: 'caro',
+    loadChildren: () => import('../caro/caro.routes').then(m => m.caroRoutes),
+  },
 ];
