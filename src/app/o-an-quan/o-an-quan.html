@@ -1,0 +1,192 @@
+<app-member-layout>
+  <main class="oaq-page">
+    <header class="oaq-header">
+      <div class="title-row">
+        <a class="back-link" routerLink="/games">← Kho trò chơi</a>
+        <div class="controls">
+          <div class="mode-toggle" role="group" aria-label="Chế độ chơi">
+            <button
+              type="button"
+              [class.active]="mode() === 'ai'"
+              (click)="setMode('ai')"
+            >1 Người (vs AI)</button>
+            <button
+              type="button"
+              [class.active]="mode() === 'pvp'"
+              (click)="setMode('pvp')"
+            >2 Người</button>
+          </div>
+          <button type="button" class="ctrl-btn" (click)="sound.toggleMute()">
+            {{ sound.muted() ? '🔇 Tắt tiếng' : '🔊 Âm thanh' }}
+          </button>
+          <button type="button" class="ctrl-btn" (click)="toggleRules()">📖 Luật chơi</button>
+          <button type="button" class="ctrl-btn primary" (click)="newGame()">↻ Ván mới</button>
+        </div>
+      </div>
+      <h1>Ô Ăn Quan</h1>
+    </header>
+
+    <section class="hud" aria-label="Bảng điểm">
+      <div class="score-card p2" [class.turn]="!state().gameOver && state().currentPlayer === 2">
+        <div class="score-head">
+          <strong>{{ p2Label() }}</strong>
+          <span class="total">{{ p2NetScore() }} đ</span>
+        </div>
+        <div class="score-meta">
+          <span>Quân: {{ state().scores[2].small }}</span>
+          <span>Quan: {{ state().scores[2].quan }}</span>
+          @if (state().scores[2].debt > 0) {
+            <span class="debt">Nợ: {{ state().scores[2].debt }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="status-banner" role="status" aria-live="polite">
+        <span class="status-text">{{ statusMessage() }}</span>
+        @if (handCount() > 0) {
+          <span class="hand-pill">✋ Trên tay: {{ handCount() }}</span>
+        }
+      </div>
+
+      <div class="score-card p1" [class.turn]="!state().gameOver && state().currentPlayer === 1">
+        <div class="score-head">
+          <strong>Người chơi 1</strong>
+          <span class="total">{{ p1NetScore() }} đ</span>
+        </div>
+        <div class="score-meta">
+          <span>Quân: {{ state().scores[1].small }}</span>
+          <span>Quan: {{ state().scores[1].quan }}</span>
+          @if (state().scores[1].debt > 0) {
+            <span class="debt">Nợ: {{ state().scores[1].debt }}</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="board-wrap" aria-label="Bàn cờ Ô ăn quan">
+      <div class="board">
+        <!-- Left Quan (index 11) -->
+        @let leftQuan = pitAt(leftQuanIndex);
+        <div
+          class="pit quan left"
+          [class.active]="activePitIndex() === leftQuanIndex"
+          [class.captured]="capturedPitIndex() === leftQuanIndex"
+          [attr.aria-label]="'Ô quan trái: ' + pitTotalPoints(leftQuan) + ' điểm'"
+        >
+          <span class="badge">{{ pitTotalPoints(leftQuan) }}</span>
+          <div class="stones">
+            @if (leftQuan.quan > 0) {
+              <span class="quan-gem" aria-hidden="true"></span>
+            }
+            @for (dot of pebbleDots(leftQuan.small); track dot) {
+              <span class="pebble" aria-hidden="true"></span>
+            }
+          </div>
+          @if (activePitIndex() === leftQuanIndex) {
+            <span class="hand-cursor" aria-hidden="true">✋</span>
+          }
+        </div>
+
+        <!-- Center 2x5 small pits -->
+        <div class="center-rows">
+          <!-- Top row: Player 2 / AI (indices 10, 9, 8, 7, 6) -->
+          <div class="pit-row top-row" aria-label="Hàng trên">
+            @for (idx of p2DisplayOrder; track idx) {
+              @let pit = pitAt(idx);
+              <button
+                type="button"
+                class="pit small"
+                [class.selectable]="canSelectPit(idx)"
+                [class.selected]="selectedPit() === idx"
+                [class.active]="activePitIndex() === idx"
+                [class.captured]="capturedPitIndex() === idx"
+                [disabled]="!canSelectPit(idx)"
+                (click)="selectPit(idx)"
+                [attr.aria-label]="'Ô trên ' + idx + ': ' + pit.small + ' quân'"
+              >
+                <span class="badge">{{ pit.small }}</span>
+                <div class="stones">
+                  @for (dot of pebbleDots(pit.small); track dot) {
+                    <span class="pebble" aria-hidden="true"></span>
+                  }
+                </div>
+                @if (activePitIndex() === idx) {
+                  <span class="hand-cursor" aria-hidden="true">✋</span>
+                }
+              </button>
+            }
+          </div>
+
+          <!-- Bottom row: Player 1 (indices 0, 1, 2, 3, 4) -->
+          <div class="pit-row bottom-row" aria-label="Hàng dưới">
+            @for (idx of p1Pits; track idx) {
+              @let pit = pitAt(idx);
+              <button
+                type="button"
+                class="pit small"
+                [class.selectable]="canSelectPit(idx)"
+                [class.selected]="selectedPit() === idx"
+                [class.active]="activePitIndex() === idx"
+                [class.captured]="capturedPitIndex() === idx"
+                [disabled]="!canSelectPit(idx)"
+                (click)="selectPit(idx)"
+                [attr.aria-label]="'Ô dưới ' + idx + ': ' + pit.small + ' quân'"
+              >
+                <span class="badge">{{ pit.small }}</span>
+                <div class="stones">
+                  @for (dot of pebbleDots(pit.small); track dot) {
+                    <span class="pebble" aria-hidden="true"></span>
+                  }
+                </div>
+                @if (activePitIndex() === idx) {
+                  <span class="hand-cursor" aria-hidden="true">✋</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Right Quan (index 5) -->
+        @let rightQuan = pitAt(rightQuanIndex);
+        <div
+          class="pit quan right"
+          [class.active]="activePitIndex() === rightQuanIndex"
+          [class.captured]="capturedPitIndex() === rightQuanIndex"
+          [attr.aria-label]="'Ô quan phải: ' + pitTotalPoints(rightQuan) + ' điểm'"
+        >
+          <span class="badge">{{ pitTotalPoints(rightQuan) }}</span>
+          <div class="stones">
+            @if (rightQuan.quan > 0) {
+              <span class="quan-gem" aria-hidden="true"></span>
+            }
+            @for (dot of pebbleDots(rightQuan.small); track dot) {
+              <span class="pebble" aria-hidden="true"></span>
+            }
+          </div>
+          @if (activePitIndex() === rightQuanIndex) {
+            <span class="hand-cursor" aria-hidden="true">✋</span>
+          }
+        </div>
+      </div>
+
+      @if (selectedPit() !== null && isHumanTurn()) {
+        <div class="dir-picker" role="group" aria-label="Chọn hướng rải">
+          <button type="button" class="dir-btn" (click)="playDirection('left')">← Rải sang trái</button>
+          <button type="button" class="dir-btn" (click)="playDirection('right')">Rải sang phải →</button>
+        </div>
+      }
+    </section>
+
+    @if (state().gameOver) {
+      <section class="gameover-card" role="region" aria-label="Kết quả ván đấu">
+        <h2>{{ winnerBanner() }}</h2>
+        <p>Tỉ số cuối: Người chơi 1 ({{ p1NetScore() }} đ) — {{ p2Label() }} ({{ p2NetScore() }} đ)</p>
+        <button type="button" class="ctrl-btn primary" (click)="newGame()">Chơi ván mới</button>
+      </section>
+    }
+
+    @if (showRules()) {
+      <app-o-an-quan-rules (close)="toggleRules()" />
+    }
+  </main>
+</app-member-layout>

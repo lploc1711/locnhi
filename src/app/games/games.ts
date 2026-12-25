@@ -44,6 +44,14 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
+        <a class="game-card oaq-card" routerLink="/games/o-an-quan">
+          <span class="oaq-icon" aria-hidden="true">🪨</span>
+          <span class="game-copy">
+            <strong>Ô Ăn Quan</strong>
+            <span>Trò chơi dân gian rải quân, ăn chuỗi và đấu trí cùng AI hoặc 2 người.</span>
+            <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </section>
     </app-member-layout>
   `,
@@ -57,12 +65,13 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
       color: #40243c; background: #fff7fb; text-decoration: none;
       box-shadow: 0 8px 22px #54264410;
     }
-    .party-card, .wheel-card, .draw-card { margin-top: 14px; }
-    .party-icon, .draw-icon {
+    .party-card, .wheel-card, .draw-card, .oaq-card { margin-top: 14px; }
+    .party-icon, .draw-icon, .oaq-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; color: #82395f; background: #f2dce8; font-size: clamp(2rem, 7vw, 3rem);
     }
     .draw-icon { background: #fce9d8; color: #9c4a6b; }
+    .oaq-icon { background: #f1dec4; color: #6e3d19; }
     .wheel-icon {
       display: grid; place-items: center; width: clamp(76px, 22vw, 124px); aspect-ratio: 1;
       border-radius: 12px; background: #f9eaf2;

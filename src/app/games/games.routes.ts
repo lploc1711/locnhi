@@ -25,4 +25,8 @@ export const gamesRoutes: Routes = [
     path: 'draw-guess',
     loadChildren: () => import('../draw-guess/draw-guess.routes').then(m => m.drawGuessRoutes),
   },
+  {
+    path: 'o-an-quan',
+    loadChildren: () => import('../o-an-quan/o-an-quan.routes').then(m => m.oAnQuanRoutes),
+  },
 ];
