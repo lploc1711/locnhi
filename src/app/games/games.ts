@@ -39,8 +39,8 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
         <a class="game-card draw-card" routerLink="/games/draw-guess">
           <span class="draw-icon" aria-hidden="true">✎</span>
           <span class="game-copy">
-            <strong>Draw & Guess</strong>
-            <span>Vẽ và đoán qua mã phòng trên 2 máy, hoặc chơi chuyền tay.</span>
+            <strong>Ca Dao Tục Ngữ Việt Nam</strong>
+            <span>Vẽ và đoán các câu ca dao, tục ngữ Việt Nam qua mã phòng 2 máy hoặc chuyền tay.</span>
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>

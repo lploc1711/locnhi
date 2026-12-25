@@ -12,6 +12,7 @@ export interface DrawTopic {
   readonly id: string;
   readonly category: TopicCategory;
   readonly text: Bilingual;
+  readonly meaning?: Bilingual;
 }
 
 export interface PunishmentCard {
@@ -118,257 +119,593 @@ export const BRUSH_SIZES: readonly { id: BrushSize; px: number; label: Bilingual
 ];
 
 export const TOPIC_PACKS: readonly { id: TopicPack; label: Bilingual }[] = [
-  { id: 'all', label: { vi: 'Tổng hợp', en: 'All Mix' } },
-  { id: 'romantic', label: { vi: 'Lãng mạn', en: 'Romantic' } },
-  { id: 'funny', label: { vi: 'Hài hước', en: 'Funny & Silly' } },
-  { id: 'daily', label: { vi: 'Đời thường', en: 'Daily Life' } },
+  { id: 'all', label: { vi: 'Tổng hợp', en: 'All Proverbs' } },
+  { id: 'romantic', label: { vi: 'Tình cảm & Gia đình', en: 'Love & Family' } },
+  { id: 'funny', label: { vi: 'Hài hước & Châm biếm', en: 'Witty & Satirical' } },
+  { id: 'daily', label: { vi: 'Đời sống & Kinh nghiệm', en: 'Life & Wisdom' } },
 ];
 
 export const DRAW_TOPICS: readonly DrawTopic[] = [
-  // Romantic (16)
+  // Love & Family — internal key 'romantic' (16)
   {
-    id: 'rom-movie-date',
+    id: 'cd-love-tat-bien-dong',
     category: 'romantic',
-    text: { vi: 'Hẹn hò ở rạp chiếu phim', en: 'Movie date' },
+    text: {
+      vi: 'Thuận vợ thuận chồng, tát biển Đông cũng cạn',
+      en: 'United husband and wife can empty the East Sea',
+    },
+    meaning: {
+      vi: 'Vợ chồng đồng lòng thì việc khó mấy cũng làm được.',
+      en: 'With harmony and teamwork, a couple can overcome any challenge.',
+    },
   },
   {
-    id: 'rom-sunset',
+    id: 'cd-love-may-nui-cung-treo',
     category: 'romantic',
-    text: { vi: 'Ngắm hoàng hôn trên biển', en: 'Watching the sunset at the beach' },
+    text: {
+      vi: 'Yêu nhau mấy núi cũng trèo',
+      en: 'When in love, no mountain is too high to climb',
+    },
+    meaning: {
+      vi: 'Tình yêu chân thành giúp vượt qua mọi khoảng cách và trở ngại.',
+      en: 'True love conquers every distance and obstacle.',
+    },
   },
   {
-    id: 'rom-umbrella',
+    id: 'cd-love-cu-au-cung-tron',
     category: 'romantic',
-    text: { vi: 'Che chung một chiếc ô dưới mưa', en: 'Sharing one umbrella in the rain' },
+    text: {
+      vi: 'Thương nhau củ ấu cũng tròn',
+      en: 'When you love someone, even a thorny water caltrop looks round',
+    },
+    meaning: {
+      vi: 'Khi yêu thương nhau thì khuyết điểm cũng trở nên đáng yêu.',
+      en: 'Love makes even flaws seem endearing.',
+    },
   },
   {
-    id: 'rom-picnic',
+    id: 'cd-love-cong-cha-thai-son',
     category: 'romantic',
-    text: { vi: 'Picnic trên bãi cỏ công viên', en: 'Picnic in the park' },
+    text: {
+      vi: 'Công cha như núi Thái Sơn',
+      en: "A father's merit is like Mount Thai Son",
+    },
+    meaning: {
+      vi: 'Ca ngợi công lao sinh thành, dưỡng dục to lớn của cha.',
+      en: "Honoring a father's immense sacrifice and guidance.",
+    },
   },
   {
-    id: 'rom-holding-hands',
+    id: 'cd-love-anh-em-tay-chan',
     category: 'romantic',
-    text: { vi: 'Nắm tay đi dạo buổi tối', en: 'Holding hands on an evening walk' },
+    text: {
+      vi: 'Anh em như thể tay chân',
+      en: 'Siblings are like hands and feet',
+    },
+    meaning: {
+      vi: 'Anh chị em gắn bó mật thiết, phải luôn yêu thương đùm bọc nhau.',
+      en: 'Siblings are inseparable and should always support one another.',
+    },
   },
   {
-    id: 'rom-love-letter',
+    id: 'cd-love-chi-nga-em-nang',
     category: 'romantic',
-    text: { vi: 'Viết thư tình kẹp bông hoa', en: 'Writing a love letter with a flower' },
+    text: {
+      vi: 'Chị ngã em nâng',
+      en: 'When the elder sister falls, the younger helps her up',
+    },
+    meaning: {
+      vi: 'Anh chị em luôn sẵn lòng nâng đỡ nhau lúc hoạn nạn.',
+      en: 'Family members lift each other up in hard times.',
+    },
   },
   {
-    id: 'rom-candle-dinner',
+    id: 'cd-love-ngua-dau-bo-co',
     category: 'romantic',
-    text: { vi: 'Bữa tối dưới ánh nến', en: 'Candlelit dinner for two' },
+    text: {
+      vi: 'Một con ngựa đau, cả tàu bỏ cỏ',
+      en: 'When one horse is sick, the whole stable refuses to eat',
+    },
+    meaning: {
+      vi: 'Tinh thần tương thân tương ái, cùng chia sẻ nỗi đau trong cộng đồng.',
+      en: 'Deep empathy and solidarity when one member suffers.',
+    },
   },
   {
-    id: 'rom-stargazing',
+    id: 'cd-love-la-lanh-dum-la-rach',
     category: 'romantic',
-    text: { vi: 'Ngắm sao trên nóc nhà', en: 'Stargazing on a rooftop' },
+    text: {
+      vi: 'Lá lành đùm lá rách',
+      en: 'The intact leaf wraps the torn leaf',
+    },
+    meaning: {
+      vi: 'Người khá giả hơn nên giúp đỡ người đang gặp khó khăn.',
+      en: 'Those who are fortunate should help those in need.',
+    },
   },
   {
-    id: 'rom-ferris-wheel',
+    id: 'cd-love-an-qua-nho-ke',
     category: 'romantic',
-    text: { vi: 'Ngồi vòng đu quay ngắm thành phố', en: 'Riding a Ferris wheel together' },
+    text: {
+      vi: 'Ăn quả nhớ kẻ trồng cây',
+      en: 'When eating fruit, remember who planted the tree',
+    },
+    meaning: {
+      vi: 'Biết ơn người đã tạo ra thành quả cho mình thụ hưởng.',
+      en: 'Be grateful to those whose labor made your blessings possible.',
+    },
   },
   {
-    id: 'rom-ice-cream',
+    id: 'cd-love-uong-nuoc-nho-nguon',
     category: 'romantic',
-    text: { vi: 'Ăn chung một cây kem', en: 'Sharing one ice cream cone' },
+    text: {
+      vi: 'Uống nước nhớ nguồn',
+      en: 'When drinking water, remember its source',
+    },
+    meaning: {
+      vi: 'Luôn ghi nhớ cội nguồn, tổ tiên và người có công với mình.',
+      en: 'Always honor your roots, ancestors, and benefactors.',
+    },
   },
   {
-    id: 'rom-couple-ring',
+    id: 'cd-love-com-lanh-canh-ngot',
     category: 'romantic',
-    text: { vi: 'Tặng nhẫn đôi hình trái tim', en: 'Giving matching couple rings' },
+    text: {
+      vi: 'Cơm lành canh ngọt',
+      en: 'Wholesome rice and sweet soup',
+    },
+    meaning: {
+      vi: 'Gia đình êm ấm, hòa thuận, hạnh phúc giản dị.',
+      en: 'A peaceful, harmonious, and warm family life.',
+    },
   },
   {
-    id: 'rom-slow-dance',
+    id: 'cd-love-bau-oi-thuong-bi',
     category: 'romantic',
-    text: { vi: 'Nhảy chậm trong phòng khách', en: 'Slow dancing in the living room' },
+    text: {
+      vi: 'Bầu ơi thương lấy bí cùng',
+      en: 'Oh gourd, love the pumpkin together',
+    },
+    meaning: {
+      vi: 'Khuyên mọi người dù khác biệt vẫn yêu thương, đoàn kết với nhau.',
+      en: 'Different people living under one roof should care for one another.',
+    },
   },
   {
-    id: 'rom-flowers',
+    id: 'cd-love-mot-cay-nen-non',
     category: 'romantic',
-    text: { vi: 'Bó hoa hồng giấu sau lưng', en: 'Hiding a bouquet behind the back' },
+    text: {
+      vi: 'Một cây làm chẳng nên non',
+      en: 'One tree alone cannot make a mountain',
+    },
+    meaning: {
+      vi: 'Đoàn kết nhiều người lại mới tạo nên sức mạnh to lớn.',
+      en: 'Unity and cooperation create strength far beyond one person.',
+    },
   },
   {
-    id: 'rom-photobooth',
+    id: 'cd-love-mau-chay-ruot-mem',
     category: 'romantic',
-    text: { vi: 'Chụp ảnh trong photobooth', en: 'Taking silly photobooth pictures' },
+    text: {
+      vi: 'Máu chảy ruột mềm',
+      en: 'When blood flows, the heart aches',
+    },
+    meaning: {
+      vi: 'Người thân gặp chuyện chẳng lành thì lòng mình cũng xót xa.',
+      en: 'A loved one’s pain is deeply felt by family.',
+    },
   },
   {
-    id: 'rom-motorbike',
+    id: 'cd-love-ban-anh-em-xa',
     category: 'romantic',
-    text: { vi: 'Ôm eo ngồi sau xe máy', en: 'Hugging from behind on a scooter' },
+    text: {
+      vi: 'Bán anh em xa, mua láng giềng gần',
+      en: 'Sell distant kin, buy nearby neighbors',
+    },
+    meaning: {
+      vi: 'Hàng xóm tối lửa tắt đèn có nhau đôi khi còn gần gũi hơn họ hàng ở xa.',
+      en: 'Good neighbors nearby are invaluable in times of need.',
+    },
   },
   {
-    id: 'rom-dalat',
+    id: 'cd-love-gan-muc-gan-den',
     category: 'romantic',
-    text: { vi: 'Đi Đà Lạt săn mây buổi sáng', en: 'Cloud hunting in Da Lat' },
+    text: {
+      vi: 'Gần mực thì đen, gần đèn thì rạng',
+      en: 'Near ink one turns black; near a lamp one shines',
+    },
+    meaning: {
+      vi: 'Môi trường sống và bạn bè ảnh hưởng lớn đến tính cách mỗi người.',
+      en: 'The company you keep deeply shapes who you become.',
+    },
   },
 
-  // Funny & Silly (16)
+  // Witty & Satirical — internal key 'funny' (16)
   {
-    id: 'fun-blanket',
+    id: 'cd-fun-ech-ngoi-day-gieng',
     category: 'funny',
-    text: { vi: 'Tranh nhau chăn lúc ngủ', en: 'Fighting over the blanket' },
+    text: {
+      vi: 'Ếch ngồi đáy giếng',
+      en: 'A frog sitting at the bottom of a well',
+    },
+    meaning: {
+      vi: 'Chê người hiểu biết hạn hẹp nhưng lại tự cho mình là giỏi.',
+      en: 'Describes someone with a narrow view who thinks they know it all.',
+    },
   },
   {
-    id: 'fun-burning-food',
+    id: 'cd-fun-nuoc-do-dau-vit',
     category: 'funny',
-    text: { vi: 'Nấu ăn bị cháy bếp', en: 'Burning food while cooking' },
+    text: {
+      vi: 'Nước đổ đầu vịt',
+      en: "Water poured on a duck's head",
+    },
+    meaning: {
+      vi: 'Lời khuyên hay nhắc nhở không hề thấm vào đầu, nói mãi vẫn thế.',
+      en: 'Advice that rolls right off without making any impression.',
+    },
   },
   {
-    id: 'fun-snoring',
+    id: 'cd-fun-dan-gay-tai-trau',
     category: 'funny',
-    text: { vi: 'Ngáy to như sấm lúc ngủ', en: 'Snoring like thunder' },
+    text: {
+      vi: 'Đàn gảy tai trâu',
+      en: 'Playing the lute to a buffalo’s ears',
+    },
+    meaning: {
+      vi: 'Nói chuyện tinh tế hay khuyên nhủ với người không hiểu, không tiếp thu.',
+      en: 'Wasting subtle words or wisdom on someone who cannot understand.',
+    },
   },
   {
-    id: 'fun-steal-fries',
+    id: 'cd-fun-thay-boi-xem-voi',
     category: 'funny',
-    text: { vi: 'Ăn trộm khoai tây chiên của người ấy', en: 'Stealing your partner’s fries' },
+    text: {
+      vi: 'Thầy bói xem voi',
+      en: 'Blind fortune-tellers feeling an elephant',
+    },
+    meaning: {
+      vi: 'Nhìn nhận sự việc phiến diện, chỉ thấy một phần mà vội kết luận.',
+      en: 'Judging the whole from only a small, partial perspective.',
+    },
   },
   {
-    id: 'fun-karaoke',
+    id: 'cd-fun-ha-mieng-cho-sung',
     category: 'funny',
-    text: { vi: 'Hát karaoke lệch tông hết cỡ', en: 'Singing terribly off-key at karaoke' },
+    text: {
+      vi: 'Há miệng chờ sung',
+      en: 'Opening one’s mouth waiting for figs to fall',
+    },
+    meaning: {
+      vi: 'Châm biếm người lười biếng, chỉ ngồi chờ may mắn tự rơi xuống.',
+      en: 'Mocking laziness and waiting passively for luck to arrive.',
+    },
   },
   {
-    id: 'fun-face-mask',
+    id: 'cd-fun-bat-ca-hai-tay',
     category: 'funny',
-    text: { vi: 'Đắp mặt nạ dọa nhau giật mình', en: 'Scaring each other in sheet masks' },
+    text: {
+      vi: 'Bắt cá hai tay',
+      en: 'Catching fish with both hands',
+    },
+    meaning: {
+      vi: 'Tham lam muốn giữ cả hai cùng lúc, dễ mất cả đôi bên.',
+      en: 'Trying to juggle two pursuits or loves at once, risking losing both.',
+    },
   },
   {
-    id: 'fun-cockroach',
+    id: 'cd-fun-dung-nui-nay-trong-nui-no',
     category: 'funny',
-    text: { vi: 'Cả hai hét lên vì thấy con gián', en: 'Both screaming at a cockroach' },
+    text: {
+      vi: 'Đứng núi này trông núi nọ',
+      en: 'Standing on this mountain looking at another',
+    },
+    meaning: {
+      vi: 'Không hài lòng với hiện tại, luôn so bì và mơ tưởng thứ khác.',
+      en: 'The grass always looks greener on the other side.',
+    },
   },
   {
-    id: 'fun-haircut',
+    id: 'cd-fun-cuoi-ngua-xem-hoa',
     category: 'funny',
-    text: { vi: 'Tự cắt tóc mái bị hỏng', en: 'DIY haircut disaster' },
+    text: {
+      vi: 'Cưỡi ngựa xem hoa',
+      en: 'Viewing flowers from horseback',
+    },
+    meaning: {
+      vi: 'Làm việc hay tìm hiểu một cách qua loa, hời hợt, không sâu sắc.',
+      en: 'Skimming the surface without taking time to truly observe.',
+    },
   },
   {
-    id: 'fun-alarm',
+    id: 'cd-fun-chau-chau-da-xe',
     category: 'funny',
-    text: { vi: 'Đặt 10 cái báo thức mà vẫn ngủ quên', en: 'Setting 10 alarms and still oversleeping' },
+    text: {
+      vi: 'Châu chấu đá xe',
+      en: 'A grasshopper kicking a chariot',
+    },
+    meaning: {
+      vi: 'Lấy yếu chống mạnh một cách liều lĩnh, không lượng sức mình.',
+      en: 'Taking on a vastly stronger opponent against impossible odds.',
+    },
   },
   {
-    id: 'fun-ikea',
+    id: 'cd-fun-mat-bo-lam-chuong',
     category: 'funny',
-    text: { vi: 'Lắp tủ gỗ nhưng dư 5 con ốc', en: 'Assembling furniture with leftover screws' },
+    text: {
+      vi: 'Mất bò mới lo làm chuồng',
+      en: 'Building the barn only after losing the cow',
+    },
+    meaning: {
+      vi: 'Đợi đến khi thiệt hại xảy ra rồi mới vội vàng phòng ngừa.',
+      en: 'Locking the stable door after the horse has already bolted.',
+    },
   },
   {
-    id: 'fun-claw-machine',
+    id: 'cd-fun-meo-khen-meo-dai-duoi',
     category: 'funny',
-    text: { vi: 'Gắp thú bông mãi không trúng', en: 'Failing at the claw machine' },
+    text: {
+      vi: 'Mèo khen mèo dài đuôi',
+      en: 'A cat praising its own long tail',
+    },
+    meaning: {
+      vi: 'Châm biếm người hay tự khen mình hoặc người thân quen tâng bốc nhau.',
+      en: 'Boasting about oneself or mutual flattery among insiders.',
+    },
   },
   {
-    id: 'fun-cat-boss',
+    id: 'cd-fun-ve-duong-cho-huou',
     category: 'funny',
-    text: { vi: 'Con mèo nằm chiếm hết cái giường', en: 'A cat taking over the whole bed' },
+    text: {
+      vi: 'Vẽ đường cho hươu chạy',
+      en: 'Drawing a path for the deer to run',
+    },
+    meaning: {
+      vi: 'Gợi ý hoặc tạo điều kiện cho người khác làm điều không hay.',
+      en: 'Inadvertently giving someone ideas or means to misbehave.',
+    },
   },
   {
-    id: 'fun-spicy',
+    id: 'cd-fun-nem-da-giau-tay',
     category: 'funny',
-    text: { vi: 'Ăn mì cay chảy nước mắt', en: 'Crying from extra spicy noodles' },
+    text: {
+      vi: 'Ném đá giấu tay',
+      en: 'Throwing a stone and hiding the hand',
+    },
+    meaning: {
+      vi: 'Ám chỉ hành động hại người lén lút rồi giả vờ vô can.',
+      en: 'Doing harm secretly and pretending to be innocent.',
+    },
   },
   {
-    id: 'fun-bad-photo',
+    id: 'cd-fun-cam-den-chay-truoc-oto',
     category: 'funny',
-    text: { vi: 'Chụp ảnh cho người ấy bị dìm hàng', en: 'Taking an unflattering photo of partner' },
+    text: {
+      vi: 'Cầm đèn chạy trước ô tô',
+      en: 'Holding a lantern running ahead of a car',
+    },
+    meaning: {
+      vi: 'Hấp tấp, làm thay hoặc nói trước khi chưa tới lượt hay chưa rõ sự việc.',
+      en: 'Jumping the gun before things are decided or it is your turn.',
+    },
   },
   {
-    id: 'fun-umbrella-wind',
+    id: 'cd-fun-nuoi-ong-tay-ao',
     category: 'funny',
-    text: { vi: 'Gió thổi lật ngược cái ô', en: 'Wind flipping the umbrella inside out' },
+    text: {
+      vi: 'Nuôi ong tay áo',
+      en: 'Raising bees inside your sleeve',
+    },
+    meaning: {
+      vi: 'Chứa chấp, cưu mang kẻ xấu để rồi chính mình bị phản bội.',
+      en: 'Harboring someone untrustworthy who eventually turns on you.',
+    },
   },
   {
-    id: 'fun-mosquito',
+    id: 'cd-fun-cong-ran-can-ga-nha',
     category: 'funny',
-    text: { vi: 'Nửa đêm bật đèn đập muỗi', en: 'Midnight mosquito hunting' },
+    text: {
+      vi: 'Cõng rắn cắn gà nhà',
+      en: 'Carrying a snake in to bite your own chickens',
+    },
+    meaning: {
+      vi: 'Tiếp tay cho kẻ bên ngoài làm hại chính người thân hay tập thể của mình.',
+      en: 'Bringing an outsider in to harm your own household or community.',
+    },
   },
 
-  // Daily Life (16)
+  // Life & Wisdom — internal key 'daily' (16)
   {
-    id: 'day-milk-tea',
+    id: 'cd-day-mai-sat-nen-kim',
     category: 'daily',
-    text: { vi: 'Mua hai ly trà sữa nhiều trân châu', en: 'Buying two boba milk teas' },
+    text: {
+      vi: 'Có công mài sắt, có ngày nên kim',
+      en: 'With effort grinding iron, one day it becomes a needle',
+    },
+    meaning: {
+      vi: 'Kiên trì, chịu khó nỗ lực thì nhất định sẽ thành công.',
+      en: 'Patience and perseverance turn hard work into success.',
+    },
   },
   {
-    id: 'day-supermarket',
+    id: 'cd-day-kien-tha-lau-day-to',
     category: 'daily',
-    text: { vi: 'Đẩy xe đi siêu thị cuối tuần', en: 'Weekend grocery shopping' },
+    text: {
+      vi: 'Kiến tha lâu cũng đầy tổ',
+      en: 'Even ants carrying crumbs slowly fill their nest',
+    },
+    meaning: {
+      vi: 'Tích lũy từng chút mỗi ngày rồi sẽ đạt được kết quả lớn.',
+      en: 'Small, steady efforts add up to great results over time.',
+    },
   },
   {
-    id: 'day-washing-dishes',
+    id: 'cd-day-nuoc-chay-da-mon',
     category: 'daily',
-    text: { vi: 'Cùng nhau rửa chén sau bữa tối', en: 'Washing dishes together after dinner' },
+    text: {
+      vi: 'Nước chảy đá mòn',
+      en: 'Flowing water wears away stone',
+    },
+    meaning: {
+      vi: 'Bền bỉ theo đuổi lâu dài sẽ vượt qua cả trở ngại cứng rắn nhất.',
+      en: 'Gentle persistence eventually overcomes the hardest obstacles.',
+    },
   },
   {
-    id: 'day-coffee-morning',
+    id: 'cd-day-chuon-chuon-bay-thap',
     category: 'daily',
-    text: { vi: 'Pha cà phê sáng trên ban công', en: 'Morning coffee on the balcony' },
+    text: {
+      vi: 'Chuồn chuồn bay thấp thì mưa',
+      en: 'When dragonflies fly low, rain is coming',
+    },
+    meaning: {
+      vi: 'Kinh nghiệm dân gian dự báo thời tiết qua cách bay của chuồn chuồn.',
+      en: 'Folk weather wisdom read from how low dragonflies fly.',
+    },
   },
   {
-    id: 'day-netflix',
+    id: 'cd-day-gop-gio-thanh-bao',
     category: 'daily',
-    text: { vi: 'Đắp chăn xem phim trên sofa', en: 'Binge-watching under a blanket' },
+    text: {
+      vi: 'Góp gió thành bão',
+      en: 'Gathering winds makes a storm',
+    },
+    meaning: {
+      vi: 'Nhiều cái nhỏ gom lại sẽ thành sức mạnh hoặc kết quả rất lớn.',
+      en: 'Many small contributions combine into a powerful force.',
+    },
   },
   {
-    id: 'day-laundry',
+    id: 'cd-day-tac-dat-tac-vang',
     category: 'daily',
-    text: { vi: 'Phơi quần áo trên sân thượng', en: 'Hanging laundry on the rooftop' },
+    text: {
+      vi: 'Tấc đất tấc vàng',
+      en: 'An inch of land is worth an inch of gold',
+    },
+    meaning: {
+      vi: 'Đề cao giá trị quý báu của đất đai và quê hương.',
+      en: 'Land and homeland are as precious as gold.',
+    },
   },
   {
-    id: 'day-video-call',
+    id: 'cd-day-di-mot-ngay-dang',
     category: 'daily',
-    text: { vi: 'Gọi video call trước khi đi ngủ', en: 'Bedtime video call' },
+    text: {
+      vi: 'Đi một ngày đàng, học một sàng khôn',
+      en: 'Travel a day and learn a basketful of wisdom',
+    },
+    meaning: {
+      vi: 'Đi nhiều, trải nghiệm nhiều giúp mở mang tri thức và hiểu biết.',
+      en: 'Traveling and exploring broaden your mind and experience.',
+    },
   },
   {
-    id: 'day-watering-plants',
+    id: 'cd-day-lua-thu-vang',
     category: 'daily',
-    text: { vi: 'Tưới cây ngoài cửa sổ', en: 'Watering plants by the window' },
+    text: {
+      vi: 'Lửa thử vàng, gian nan thử sức',
+      en: 'Fire tests gold; hardship tests strength',
+    },
+    meaning: {
+      vi: 'Khó khăn, thử thách giúp bộc lộ bản lĩnh và giá trị thật của con người.',
+      en: 'Adversity reveals true character and resilience.',
+    },
   },
   {
-    id: 'day-hotpot',
+    id: 'cd-day-trau-cham-nuoc-duc',
     category: 'daily',
-    text: { vi: 'Ăn lẩu nghi ngút khói ngày mưa', en: 'Steaming hotpot on a rainy day' },
+    text: {
+      vi: 'Trâu chậm uống nước đục',
+      en: 'The slow buffalo drinks muddy water',
+    },
+    meaning: {
+      vi: 'Chậm chạp, chần chừ sẽ bỏ lỡ cơ hội tốt nhất.',
+      en: 'Hesitation means missing out on the best opportunities.',
+    },
   },
   {
-    id: 'day-cat-nap',
+    id: 'cd-day-gan-bun-khong-hoi-tanh',
     category: 'daily',
-    text: { vi: 'Ngủ trưa ôm gấu bông', en: 'Afternoon nap with a plushie' },
+    text: {
+      vi: 'Gần bùn mà chẳng hôi tanh mùi bùn',
+      en: 'Close to mud yet never smelling of mud',
+    },
+    meaning: {
+      vi: 'Ca ngợi phẩm chất trong sạch, giữ vững đạo đức như hoa sen.',
+      en: 'Staying pure and dignified even in harsh surroundings, like a lotus.',
+    },
   },
   {
-    id: 'day-jogging',
+    id: 'cd-day-song-ca-nga-tay-cheo',
     category: 'daily',
-    text: { vi: 'Chạy bộ buổi sáng quanh hồ', en: 'Morning jog around the lake' },
+    text: {
+      vi: 'Chớ thấy sóng cả mà ngã tay chèo',
+      en: 'Do not drop the oars at the sight of big waves',
+    },
+    meaning: {
+      vi: 'Đừng vội nản chí hay bỏ cuộc khi gặp thử thách lớn.',
+      en: 'Do not lose courage or quit when facing big challenges.',
+    },
   },
   {
-    id: 'day-delivery',
+    id: 'cd-day-ca-khong-an-muoi',
     category: 'daily',
-    text: { vi: 'Háo hức mở thùng hàng mới giao', en: 'Excitedly unboxing a delivery' },
+    text: {
+      vi: 'Cá không ăn muối cá ươn',
+      en: 'Fish without salt spoils',
+    },
+    meaning: {
+      vi: 'Không biết lắng nghe lời dạy bảo đúng đắn thì dễ hư hỏng.',
+      en: 'Ignoring wise counsel leads to poor judgment.',
+    },
   },
   {
-    id: 'day-raincoat',
+    id: 'cd-day-dem-thang-nam',
     category: 'daily',
-    text: { vi: 'Mặc áo mưa đôi chạy xe về nhà', en: 'Riding home in a double raincoat' },
+    text: {
+      vi: 'Đêm tháng năm chưa nằm đã sáng',
+      en: 'In the fifth lunar month, night turns to dawn before you lie down',
+    },
+    meaning: {
+      vi: 'Nhận xét dân gian về đêm mùa hè rất ngắn, sáng rất sớm.',
+      en: 'Folk observation that summer nights feel fleetingly short.',
+    },
   },
   {
-    id: 'day-hair-dryer',
+    id: 'cd-day-an-trong-noi',
     category: 'daily',
-    text: { vi: 'Sấy tóc giúp người ấy', en: 'Blow-drying your partner’s hair' },
+    text: {
+      vi: 'Ăn trông nồi, ngồi trông hướng',
+      en: 'Watch the pot when eating; mind the direction when sitting',
+    },
+    meaning: {
+      vi: 'Khuyên cư xử tinh tế, ý tứ và biết quan sát xung quanh.',
+      en: 'Mind your manners and be considerate of those around you.',
+    },
   },
   {
-    id: 'day-brushing-teeth',
+    id: 'cd-day-o-hien-gap-lanh',
     category: 'daily',
-    text: { vi: 'Đứng cạnh nhau đánh răng buổi sáng', en: 'Brushing teeth side by side' },
+    text: {
+      vi: 'Ở hiền gặp lành',
+      en: 'Live kindly and good fortune will follow',
+    },
+    meaning: {
+      vi: 'Sống lương thiện, tử tế sẽ được đền đáp bằng điều tốt đẹp.',
+      en: 'Kindness and good deeds bring good things in return.',
+    },
   },
   {
-    id: 'day-board-game',
+    id: 'cd-day-tot-go-hon-nuoc-son',
     category: 'daily',
-    text: { vi: 'Chơi cờ cá ngựa hoặc bài Uno', en: 'Playing board games at night' },
+    text: {
+      vi: 'Tốt gỗ hơn tốt nước sơn',
+      en: 'Good wood matters more than glossy paint',
+    },
+    meaning: {
+      vi: 'Phẩm chất bên trong quan trọng hơn vẻ hào nhoáng bên ngoài.',
+      en: 'Inner character matters far more than outward appearance.',
+    },
   },
 ];
 

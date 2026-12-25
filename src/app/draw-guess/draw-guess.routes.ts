@@ -8,7 +8,7 @@ import { DRAW_ROOM_CODE } from './draw-guess-data';
 export const drawGuessRoutes: Routes = [
   {
     path: '',
-    title: 'Draw & Guess · and va em',
+    title: 'Ca Dao Tục Ngữ Việt Nam · and va em',
     canActivate: [
       (route) => {
         const auth = inject(AuthService);

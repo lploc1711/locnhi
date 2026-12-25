@@ -9,12 +9,15 @@ import {
 } from './draw-guess-data';
 
 describe('Draw & Guess data and helpers', () => {
-  it('provides at least 40 unique bilingual topics across all categories', () => {
+  it('provides at least 40 unique bilingual proverbs with meanings across all categories', () => {
     expect(DRAW_TOPICS.length).toBeGreaterThanOrEqual(40);
     expect(new Set(DRAW_TOPICS.map((t) => t.id)).size).toBe(DRAW_TOPICS.length);
     for (const topic of DRAW_TOPICS) {
+      expect(topic.id.length).toBeLessThanOrEqual(60);
       expect(topic.text.vi.trim().length).toBeGreaterThan(0);
       expect(topic.text.en.trim().length).toBeGreaterThan(0);
+      expect(topic.meaning?.vi.trim().length).toBeGreaterThan(0);
+      expect(topic.meaning?.en.trim().length).toBeGreaterThan(0);
     }
     expect(getTopicsForPack('romantic').length).toBeGreaterThanOrEqual(12);
     expect(getTopicsForPack('funny').length).toBeGreaterThanOrEqual(12);

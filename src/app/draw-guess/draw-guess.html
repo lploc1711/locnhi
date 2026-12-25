@@ -1,8 +1,8 @@
 <app-member-layout [focusMode]="onlineActive() || (playMode() === 'local' && phase() !== 'setup' && phase() !== 'gallery')">
-  <section class="dg-shell" [attr.aria-label]="t('Vẽ và Đoán', 'Draw & Guess')">
+  <section class="dg-shell" [attr.aria-label]="t('Ca dao tục ngữ Việt Nam', 'Vietnamese Proverbs Draw & Guess')">
     <header class="top-bar">
       <a class="back-link" routerLink="/games">← Games</a>
-      <h1>{{ t('Vẽ & Đoán', 'Draw & Guess') }}</h1>
+      <h1>{{ t('Ca Dao Tục Ngữ Việt Nam', 'Vietnamese Proverbs · Draw & Guess') }}</h1>
       <button
         type="button"
         class="lang-btn"
@@ -43,8 +43,8 @@
           <p class="intro">
             {{
               t(
-                'Chơi cùng nhau trên một thiết bị: một người vẽ, người còn lại đoán!',
-                'Pass & Play on one device: one partner draws, the other guesses out loud!'
+                'Chơi cùng nhau trên một thiết bị: vẽ và đoán các câu ca dao, tục ngữ Việt Nam!',
+                'Pass & Play on one device: draw and guess classic Vietnamese proverbs!'
               )
             }}
           </p>
@@ -107,7 +107,7 @@
           </div>
 
           <div class="option-group">
-            <span class="group-label">{{ t('Chủ đề', 'Topic pack') }}</span>
+            <span class="group-label">{{ t('Bộ ca dao', 'Proverb pack') }}</span>
             <div class="chip-row">
               @for (pack of topicPacks; track pack.id) {
                 <button
@@ -189,12 +189,15 @@
 
           @if (!topicRevealed()) {
             <button type="button" class="primary big-btn" (click)="revealSecretTopic()">
-              {{ t('Xem từ khóa bí mật', 'Reveal Secret Topic') }}
+              {{ t('Xem câu đố bí mật', 'Reveal Secret Proverb') }}
             </button>
           } @else if (currentTopic(); as topic) {
             <div class="secret-box">
-              <span class="eyebrow">{{ t('TỪ KHÓA CỦA BẠN', 'YOUR SECRET TOPIC') }}</span>
+              <span class="eyebrow">{{ t('CÂU CA DAO / TỤC NGỮ CỦA BẠN', 'YOUR SECRET PROVERB') }}</span>
               <strong class="secret-word">{{ bi(topic.text) }}</strong>
+              @if (topic.meaning; as meaning) {
+                <span class="meaning-hint">{{ bi(meaning) }}</span>
+              }
             </div>
 
             <div class="center-actions">
@@ -207,7 +210,7 @@
                 {{
                   rerollsUsed() >= 1
                     ? t('Đã hết lượt đổi (1/1)', 'Reroll used (1/1)')
-                    : t('Đổi từ khác (còn 1 lần)', 'Reroll topic (1 left)')
+                    : t('Đổi câu khác (còn 1 lần)', 'Reroll proverb (1 left)')
                 }}
               </button>
               <button type="button" class="primary big-btn" (click)="startDrawing()">
@@ -239,8 +242,8 @@
             <button type="button" class="quiet" (click)="togglePeekTopic()">
               {{
                 peekTopic()
-                  ? t('Ẩn từ khóa', 'Hide topic')
-                  : t('Xem lại từ khóa', 'Peek at topic')
+                  ? t('Ẩn câu đố', 'Hide proverb')
+                  : t('Xem lại câu đố', 'Peek at proverb')
               }}
             </button>
             @if (peekTopic() && currentTopic(); as topic) {
@@ -257,7 +260,7 @@
           <div class="turn-pill">
             {{ t('Đưa máy cho', 'Pass device to') }} {{ guesserName() }}
           </div>
-          <h2>{{ t('Hãy đoán xem đây là gì nhé!', 'Look at the drawing and guess out loud!') }}</h2>
+          <h2>{{ t('Hãy đoán xem đây là câu ca dao, tục ngữ nào nhé!', 'Look at the drawing and guess the Vietnamese proverb!') }}</h2>
 
           @if (currentDrawingUrl()) {
             <img
@@ -275,6 +278,9 @@
             <div class="secret-box">
               <span class="eyebrow">{{ t('ĐÁP ÁN', 'ANSWER') }}</span>
               <strong class="secret-word">{{ bi(topic.text) }}</strong>
+              @if (topic.meaning; as meaning) {
+                <span class="meaning-hint">{{ bi(meaning) }}</span>
+              }
             </div>
 
             @if (turnOutcome() === null) {

@@ -47,7 +47,7 @@
       </div>
 
       <div class="option-group">
-        <span class="group-label">{{ t('Chủ đề', 'Topic pack') }}</span>
+        <span class="group-label">{{ t('Bộ ca dao', 'Proverb pack') }}</span>
         <div class="chip-row">
           @for (item of topicPacks; track item.id) {
             <button
@@ -174,10 +174,13 @@
           @if (isDrawer()) {
             <div class="draw-top">
               <div class="secret-card">
-                <span class="eyebrow">{{ t('TỪ KHÓA BÍ MẬT', 'SECRET TOPIC') }}</span>
+                <span class="eyebrow">{{ t('CÂU CA DAO BÍ MẬT', 'SECRET PROVERB') }}</span>
                 <strong class="secret-word">
-                  {{ secretTopic() ? bi(secretTopic()!.text) : t('Đang chọn từ…', 'Picking topic…') }}
+                  {{ secretTopic() ? bi(secretTopic()!.text) : t('Đang chọn câu…', 'Picking proverb…') }}
                 </strong>
+                @if (secretTopic()?.meaning; as meaning) {
+                  <span class="meaning-hint">{{ bi(meaning) }}</span>
+                }
               </div>
               <div class="draw-controls">
                 <span class="clock" [class.urgent]="secondsLeft() <= 10" role="timer" aria-live="off">
@@ -192,7 +195,7 @@
                   {{
                     current.rerollsUsed >= 1
                       ? t('Đã đổi (1/1)', 'Rerolled (1/1)')
-                      : t('Đổi từ (1 lần)', 'Reroll Topic (1)')
+                      : t('Đổi câu (1 lần)', 'Reroll (1)')
                   }}
                 </button>
                 <button
@@ -237,7 +240,7 @@
               @if (!current.guessText) {
                 <form class="guess-form" (ngSubmit)="lockInGuess()">
                   <label class="field">
-                    <span>{{ t('Bạn đoán đây là gì?', 'What did ' + drawerName() + ' draw?') }}</span>
+                    <span>{{ t('Bạn đoán đây là câu ca dao, tục ngữ nào?', 'Which proverb did ' + drawerName() + ' draw?') }}</span>
                     <input
                       id="online-guess-input"
                       name="guessText"
@@ -245,7 +248,7 @@
                       maxlength="200"
                       [ngModel]="guessInput()"
                       (ngModelChange)="guessInput.set($event)"
-                      [placeholder]="t('Nhập câu trả lời của bạn…', 'Type your guess…')"
+                      [placeholder]="t('Nhập câu ca dao / tục ngữ bạn đoán…', 'Type your proverb guess…')"
                     />
                   </label>
                   <button
@@ -313,8 +316,11 @@
             }
             <div class="compare-grid">
               <div class="secret-card">
-                <span class="eyebrow">{{ t('TỪ KHÓA GỐC', 'SECRET TOPIC') }}</span>
+                <span class="eyebrow">{{ t('CÂU GỐC', 'SECRET PROVERB') }}</span>
                 <strong>{{ revealedTopic() ? bi(revealedTopic()!.text) : '' }}</strong>
+                @if (revealedTopic()?.meaning; as meaning) {
+                  <span class="meaning-hint">{{ bi(meaning) }}</span>
+                }
               </div>
               <div class="secret-card">
                 <span class="eyebrow">{{ guesserName() }} {{ t('ĐÃ ĐOÁN', 'GUESSED') }}</span>
@@ -360,8 +366,11 @@
             }
             <div class="compare-grid">
               <div class="secret-card">
-                <span class="eyebrow">{{ t('TỪ KHÓA GỐC', 'SECRET TOPIC') }}</span>
+                <span class="eyebrow">{{ t('CÂU GỐC', 'SECRET PROVERB') }}</span>
                 <strong>{{ revealedTopic() ? bi(revealedTopic()!.text) : '' }}</strong>
+                @if (revealedTopic()?.meaning; as meaning) {
+                  <span class="meaning-hint">{{ bi(meaning) }}</span>
+                }
               </div>
               <div class="secret-card">
                 <span class="eyebrow">{{ guesserName() }} {{ t('ĐÃ ĐOÁN', 'GUESSED') }}</span>

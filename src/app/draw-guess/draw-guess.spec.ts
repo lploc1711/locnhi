@@ -61,12 +61,14 @@ describe('DrawGuess Pass & Play', () => {
 
     expect((element.querySelector('#player-1') as HTMLInputElement).value).toBe('Anh');
     expect((element.querySelector('#player-2') as HTMLInputElement).value).toBe('Em');
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Vẽ & Đoán');
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Ca Dao Tục Ngữ Việt Nam');
 
     (element.querySelector('.lang-btn') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Draw & Guess');
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe(
+      'Vietnamese Proverbs · Draw & Guess',
+    );
     expect(buttonContaining(element, 'Start Game')).toBeTruthy();
   });
 
@@ -88,14 +90,15 @@ describe('DrawGuess Pass & Play', () => {
     // Turn 1 Handoff (Anh draws, Em looks away)
     expect(element.textContent).toContain('Lượt vẽ của Anh');
     expect(element.textContent).toContain('Em ơi, quay đi chỗ khác');
-    buttonContaining(element, 'Xem từ khóa bí mật')!.click();
+    buttonContaining(element, 'Xem câu đố bí mật')!.click();
     fixture.detectChanges();
 
     const firstSecret = element.querySelector('.secret-word')?.textContent?.trim();
     expect(firstSecret).toBeTruthy();
+    expect(element.querySelector('.meaning-hint')?.textContent?.trim()).toBeTruthy();
 
     // Reroll limit: 1 per turn
-    const rerollBtn = buttonContaining(element, 'Đổi từ khác')!;
+    const rerollBtn = buttonContaining(element, 'Đổi câu khác')!;
     rerollBtn.click();
     fixture.detectChanges();
     expect(buttonContaining(element, 'Đã hết lượt đổi')?.disabled).toBe(true);
@@ -106,7 +109,7 @@ describe('DrawGuess Pass & Play', () => {
     expect(element.querySelector('.clock')?.textContent).toContain('30s');
     expect(element.querySelector('.peek-word')).toBeNull();
 
-    buttonContaining(element, 'Xem lại từ khóa')!.click();
+    buttonContaining(element, 'Xem lại câu đố')!.click();
     fixture.detectChanges();
     expect(element.querySelector('.peek-word')).toBeTruthy();
 
@@ -118,6 +121,7 @@ describe('DrawGuess Pass & Play', () => {
     // Reveal answer -> Guessed Right (+1 for Em)
     buttonContaining(element, 'Hiện đáp án')!.click();
     fixture.detectChanges();
+    expect(element.querySelector('.meaning-hint')?.textContent?.trim()).toBeTruthy();
     buttonContaining(element, 'Đoán đúng rồi!')!.click();
     fixture.detectChanges();
     expect(element.querySelector('.celebration-box')?.textContent).toContain('+1 điểm cho Em');
@@ -127,7 +131,7 @@ describe('DrawGuess Pass & Play', () => {
     fixture.detectChanges();
     expect(element.textContent).toContain('Lượt vẽ của Em');
 
-    buttonContaining(element, 'Xem từ khóa bí mật')!.click();
+    buttonContaining(element, 'Xem câu đố bí mật')!.click();
     fixture.detectChanges();
     buttonContaining(element, 'Bắt đầu vẽ')!.click();
     fixture.detectChanges();
@@ -143,7 +147,7 @@ describe('DrawGuess Pass & Play', () => {
     for (let t = 3; t <= 4; t++) {
       buttonContaining(element, 'Lượt tiếp theo')!.click();
       fixture.detectChanges();
-      buttonContaining(element, 'Xem từ khóa bí mật')!.click();
+      buttonContaining(element, 'Xem câu đố bí mật')!.click();
       fixture.detectChanges();
       buttonContaining(element, 'Bắt đầu vẽ')!.click();
       fixture.detectChanges();

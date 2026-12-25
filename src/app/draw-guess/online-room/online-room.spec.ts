@@ -225,7 +225,7 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     expect(hostEl.querySelector('.secret-word')?.textContent?.trim()).toBeTruthy();
 
     // Reroll once, then disabled
-    buttonContaining(hostEl, 'Đổi từ')!.click();
+    buttonContaining(hostEl, 'Đổi câu')!.click();
     await vi.waitFor(() => expect(publicState?.rerollsUsed).toBe(1));
     hostFixture.detectChanges();
     expect(buttonContaining(hostEl, 'Đã đổi (1/1)')?.disabled).toBe(true);
@@ -237,7 +237,7 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     expect(hostEl.textContent).toContain('Đang đợi Em nhập đáp án');
 
     // Guesser locks in guess -> Drawer unlocks Reveal Answer
-    await roomServiceStub.lockInGuess(roomCode, 'Hẹn hò xem phim');
+    await roomServiceStub.lockInGuess(roomCode, 'Uống nước nhớ nguồn');
     hostFixture.detectChanges();
     const revealBtn = buttonContaining(hostEl, 'Mở đáp án');
     expect(revealBtn).toBeTruthy();
@@ -246,7 +246,7 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     revealBtn!.click();
     await vi.waitFor(() => expect(publicState?.stage).toBe('revealed'));
     hostFixture.detectChanges();
-    expect(hostEl.textContent).toContain('Hẹn hò xem phim');
+    expect(hostEl.textContent).toContain('Uống nước nhớ nguồn');
 
     buttonContaining(hostEl, 'Đoán đúng rồi!')!.click();
     await vi.waitFor(() => expect(publicState?.stage).toBe('scored'));
@@ -268,11 +268,11 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     hostFixture.componentInstance.lang.set('vi');
     hostFixture.detectChanges();
 
-    // Complete Turns 2, 3, 4 through state updates to reach Memory Gallery
-    await roomServiceStub.setSecretTopic(roomCode, 2, 'fun-blanket', false);
+    // Complete Turn 2 through state updates to reach Memory Gallery
+    await roomServiceStub.setSecretTopic(roomCode, 2, 'cd-fun-ech-ngoi-day-gieng', false);
     await roomServiceStub.sendDrawing(roomCode, 'data:image/png;base64,test2');
-    await roomServiceStub.lockInGuess(roomCode, 'Ngủ nướng');
-    await roomServiceStub.revealAnswer(roomCode, 'fun-blanket');
+    await roomServiceStub.lockInGuess(roomCode, 'Ếch ngồi đáy giếng');
+    await roomServiceStub.revealAnswer(roomCode, 'cd-fun-ech-ngoi-day-gieng');
     await roomServiceStub.confirmOutcome(
       roomCode,
       {
@@ -280,8 +280,8 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
         drawerSeat: 1,
         drawerName: 'Em',
         guesserName: 'Anh',
-        topicId: 'fun-blanket',
-        guessText: 'Ngủ nướng',
+        topicId: 'cd-fun-ech-ngoi-day-gieng',
+        guessText: 'Ếch ngồi đáy giếng',
         imageDataUrl: 'data:image/png;base64,test2',
         guessed: false,
         punishmentId: 'pun-massage',
@@ -297,8 +297,8 @@ describe('OnlineRoom 2-device Draw & Guess', () => {
     expect(hostEl.textContent).toContain('Em thắng rồi!');
     expect(hostEl.textContent).toContain('Bộ sưu tập kỷ niệm');
     expect(hostEl.querySelectorAll('.gallery-card')).toHaveLength(2);
-    expect(hostEl.textContent).toContain('Hẹn hò xem phim');
-    expect(hostEl.textContent).toContain('Ngủ nướng');
+    expect(hostEl.textContent).toContain('Uống nước nhớ nguồn');
+    expect(hostEl.textContent).toContain('Ếch ngồi đáy giếng');
 
     buttonContaining(hostEl, 'Yêu thích')!.click();
     hostFixture.detectChanges();
