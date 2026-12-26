@@ -1,6 +1,6 @@
 export type PlayerId = 1 | 2;
 export type Direction = 'left' | 'right';
-export type GameMode = 'ai' | 'pvp';
+export type GameMode = 'ai' | 'pvp' | 'online';
 
 export interface PitState {
   readonly index: number;

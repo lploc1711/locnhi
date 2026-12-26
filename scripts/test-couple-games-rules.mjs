@@ -67,7 +67,25 @@ try {
   await set(target(guest, 'presence/guest/tab'), true);
   assert.equal((await get(target(host, 'presence/guest/tab'))).val(), true);
   await denied(set(target(host, 'presence/guest/tab'), null));
-  console.log('Couple Games realtime rules passed: join, concurrent events, presence, private answers, reveal, and skip.');
+
+  for (const gameId of ['caro', 'o-an-quan']) {
+    const gCode = randomBytes(16).toString('hex');
+    const gRef = (player, path = '') => ref(player.db, `coupleGames/${gCode}${path ? '/' + path : ''}`);
+    await set(gRef(host), { meta: { host: member(host, 'Host'), game: gameId }, stream: { head: 0 } });
+    await update(gRef(guest), {
+      'meta/guest': member(guest, 'Guest'),
+      'stream/head': 1,
+      'stream/items/1': event(guest, 'join'),
+    });
+    await update(gRef(host), {
+      'stream/head': 2,
+      'stream/items/2': { ...event(host, 'play'), payload: JSON.stringify({ op: gameId === 'caro' ? 'place' : 'sow' }) },
+    });
+  }
+  const badCode = randomBytes(16).toString('hex');
+  await denied(set(ref(host.db, `coupleGames/${badCode}`), { meta: { host: member(host, 'Host'), game: 'unknown-game' }, stream: { head: 0 } }));
+
+  console.log('Couple Games realtime rules passed: join, concurrent events, presence, private answers, reveal, skip, caro, and o-an-quan.');
 } finally {
   await Promise.all(apps.map(app => deleteApp(app)));
 }

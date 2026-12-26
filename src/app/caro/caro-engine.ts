@@ -1,5 +1,5 @@
 export type Mark = 'X' | 'O';
-export type GameMode = 'ai' | 'pvp';
+export type GameMode = 'ai' | 'pvp' | 'online';
 export type AiDifficulty = 'easy' | 'medium' | 'hard';
 export type RuleMode = 'blocked-ends' | 'freestyle';
 
@@ -243,6 +243,34 @@ export function undoMoves(state: CaroState, count = 1): CaroState {
     winningLine: [],
     lastMove,
     bounds: computeBounds(nextMoves),
+  };
+}
+
+export function buildOnlineCaroState(
+  moves: readonly { x: number; y: number; seat: 0 | 1 }[],
+  ruleMode: RuleMode,
+  startingPlayer: Mark,
+  currentTurn: Mark,
+  winner: Mark | null,
+  winningLine: readonly Coord[],
+): CaroState {
+  const board = new Map<string, Mark>();
+  const records: MoveRecord[] = moves.map((m, i) => {
+    const coord = normalizeCoord(m.x, m.y);
+    const mark: Mark = m.seat === 0 ? 'X' : 'O';
+    board.set(coordKey(coord.x, coord.y), mark);
+    return { x: coord.x, y: coord.y, mark, turn: i + 1 };
+  });
+  return {
+    board,
+    moves: records,
+    currentTurn,
+    startingPlayer,
+    ruleMode,
+    winner,
+    winningLine,
+    lastMove: records.length > 0 ? records[records.length - 1] : null,
+    bounds: computeBounds(records),
   };
 }
 

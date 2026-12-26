@@ -1,0 +1,170 @@
+<div class="room-shell" [class.theme-wood]="theme() === 'wood'">
+  @if (status() === 'connecting') {
+    <p class="conn-banner" role="status">
+      <span class="dot dot--warn" aria-hidden="true"></span>
+      Đang kết nối máy chủ…
+    </p>
+  } @else if (status() === 'offline') {
+    <p class="conn-banner conn-banner--off" role="status">
+      <span class="dot dot--off" aria-hidden="true"></span>
+      Mất kết nối — đang tự động kết nối lại…
+    </p>
+  }
+
+  @if (localizedError(); as err) {
+    <p class="error-banner" role="alert">{{ err }}</p>
+  }
+
+  @if (room(); as r) {
+    @if (wrongGameMeta(); as meta) {
+      <section class="panel wrong-game" role="alert">
+        <h2>Phòng này thuộc trò chơi khác</h2>
+        <p>Mã phòng <code>{{ r.room.slice(0, 8) }}…</code> đang mở trò <strong>{{ meta.label }}</strong>.</p>
+        <div class="actions">
+          <a class="btn btn--primary" [routerLink]="meta.path" [queryParams]="{ room: r.room }">
+            Mở {{ meta.label }}
+          </a>
+          <button type="button" class="btn btn--secondary" (click)="leaveRoom.emit()">Rời phòng</button>
+        </div>
+      </section>
+    } @else {
+      @switch (r.phase) {
+        @case ('WAITING') {
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Đang chờ người ấy vào phòng…</h2>
+                <p class="muted">Gửi liên kết hoặc mã phòng bên dưới cho người thương của bạn.</p>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" (click)="leaveRoom.emit()">Rời phòng</button>
+            </div>
+
+            <div class="field">
+              <label for="orp-invite-url">Liên kết mời</label>
+              <div class="input-row">
+                <input
+                  id="orp-invite-url"
+                  type="url"
+                  readonly
+                  [value]="inviteUrl()"
+                  (focus)="$any($event.target).select()"
+                />
+                <button type="button" class="btn btn--primary" (click)="copyInvite()">
+                  {{ copied() ? 'Đã sao chép ✓' : 'Sao chép' }}
+                </button>
+              </div>
+            </div>
+
+            <p class="code-line">Mã phòng: <code>{{ r.room }}</code></p>
+
+            <ng-content select="[room-settings]" />
+          </section>
+        }
+        @case ('READY') {
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>{{ gameTitle() }} · Ván {{ r.round }}</h2>
+                <p class="muted">{{ readyHint() }}</p>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" (click)="leaveRoom.emit()">Rời phòng</button>
+            </div>
+
+            <ul class="players" aria-label="Người chơi trong phòng">
+              @for (player of r.players; track $index) {
+                <li [class.is-ready]="player.ready">
+                  <span class="player-name">
+                    <span class="dot" [class.dot--on]="player.connected" [class.dot--off]="!player.connected" aria-hidden="true"></span>
+                    <strong>{{ player.name }}</strong>
+                    @if (r.seat === $index) {
+                      <span class="tag">(bạn)</span>
+                    }
+                  </span>
+                  <span class="player-state">
+                    {{ player.ready ? 'Đã sẵn sàng ✓' : (player.connected ? 'Đang chờ' : 'Tạm rời') }}
+                  </span>
+                </li>
+              }
+            </ul>
+
+            <ng-content select="[room-settings]" />
+
+            <div class="actions">
+              <button
+                type="button"
+                class="btn btn--primary"
+                [disabled]="!online() || selfReady()"
+                (click)="readyClick.emit()"
+              >
+                {{ selfReady() ? 'Đang chờ người ấy…' : 'Sẵn sàng' }}
+              </button>
+              @if (partnerReady() && !selfReady()) {
+                <span class="partner-ping">Người ấy đã sẵn sàng!</span>
+              }
+            </div>
+          </section>
+        }
+        @default {
+          <div class="status-strip" role="region" aria-label="Thông tin phòng trực tuyến">
+            <div class="strip-left">
+              <span class="round-pill">Ván {{ r.round }}</span>
+              <ul class="strip-players">
+                @for (player of r.players; track $index) {
+                  <li>
+                    <span class="dot" [class.dot--on]="player.connected" [class.dot--off]="!player.connected" aria-hidden="true"></span>
+                    <strong>{{ player.name }}</strong>{{ r.seat === $index ? ' (bạn)' : '' }}
+                  </li>
+                }
+              </ul>
+            </div>
+            <div class="strip-right">
+              @if (r.phase === 'RESULTS') {
+                <button
+                  type="button"
+                  class="btn btn--primary btn--sm"
+                  [disabled]="!online() || selfReady()"
+                  (click)="rematchClick.emit()"
+                >
+                  {{ selfReady() ? 'Đang chờ người ấy…' : 'Chơi ván mới' }}
+                </button>
+              }
+              <button type="button" class="btn btn--secondary btn--sm" (click)="leaveRoom.emit()">Rời phòng</button>
+            </div>
+          </div>
+          @if (r.phase === 'RESULTS' && partnerReady() && !selfReady()) {
+            <p class="partner-ping-bar" role="status">Người ấy muốn chơi ván mới! ♥</p>
+          }
+        }
+      }
+    }
+  } @else {
+    <section class="panel lobby">
+      <h2>{{ gameTitle() }} · Chơi trực tuyến 2 người</h2>
+      <p class="muted">{{ subtitle() }}</p>
+      <div class="actions">
+        <button type="button" class="btn btn--primary" [disabled]="!online()" (click)="createRoom.emit()">
+          Tạo phòng mới
+        </button>
+      </div>
+      <form class="join-form" (ngSubmit)="onJoinSubmit()">
+        <label for="orp-code">Hoặc nhập mã phòng / dán liên kết mời</label>
+        <div class="input-row">
+          <input
+            id="orp-code"
+            name="roomCode"
+            type="text"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Dán liên kết hoặc mã 32 ký tự"
+            [ngModel]="joinInput()"
+            (ngModelChange)="joinInput.set($event)"
+          />
+          <button type="submit" class="btn btn--secondary" [disabled]="!online() || !joinInput().trim()">
+            Vào phòng
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

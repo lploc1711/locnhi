@@ -1,8 +1,15 @@
 import { requireMove } from './game-utils.js';
 import { questions } from './questions.js';
 import { puzzleBattle } from './puzzle-battle.js';
+import { caro } from './caro.js';
+import { oAnQuan } from './o-an-quan.js';
 
-const games = new Map([['couple-questions', questions], ['puzzle-battle', puzzleBattle]]);
+const games = new Map([
+  ['couple-questions', questions],
+  ['puzzle-battle', puzzleBattle],
+  ['caro', caro],
+  ['o-an-quan', oAnQuan],
+]);
 
 function gameFor(id) {
   requireMove(games.has(id), 'Game unavailable.');
@@ -48,7 +55,7 @@ export function change(current, player, command, now, random) {
             room.round += Number(rematch);
             room.phase = 'PLAYING';
             room.votes = [false, false];
-            room.state = game.start(room.settings, now, random);
+            room.state = game.start(room.settings, now, random, room.round);
             room.result = null;
           }
           break;

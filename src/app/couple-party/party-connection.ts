@@ -1,8 +1,8 @@
 import { DestroyRef, Injectable, effect, inject, signal } from '@angular/core';
-import { get, getDatabase, onDisconnect, onValue, push, ref, remove, serverTimestamp, set, update, type DatabaseReference } from 'firebase/database';
+import { get, getDatabase, onDisconnect, onValue, push, ref, remove, serverTimestamp, set, update, type Database, type DatabaseReference } from 'firebase/database';
 import { AuthService } from '../auth/auth.service';
 import { FirebaseService } from '../firebase/firebase.service';
-import { PARTY_ROOM_CODE } from './party-room-code';
+import { PARTY_ROOM_CODE, extractRoomCode } from './party-room-code';
 import { preview, promptId, replay, roomView, type Answer, type GameEvent, type Meta, type Player, type Room, type RoomView } from './engine/replay.js';
 
 export type PartyRoom = Omit<RoomView, 'players'> & {
@@ -16,7 +16,10 @@ const COLLECTION = 'coupleGames';
 @Injectable()
 export class PartyConnection {
   private readonly auth = inject(AuthService);
-  private readonly db = getDatabase(inject(FirebaseService).app);
+  private readonly firebase = inject(FirebaseService);
+  private db?: Database;
+  private stopTime?: () => void;
+  private stopConnection?: () => void;
   private readonly current = signal<PartyRoom | null>(null);
   private readonly connection = signal<'connecting' | 'online' | 'offline'>('connecting');
   private readonly message = signal('');
@@ -45,12 +48,24 @@ export class PartyConnection {
   private subscriptions: (() => void)[] = [];
 
   constructor() {
-    const stopTime = onValue(ref(this.db, '.info/serverTimeOffset'), snapshot => {
+    inject(DestroyRef).onDestroy(() => {
+      this.stopTime?.();
+      this.stopConnection?.();
+      this.leave();
+    });
+    effect(() => { if (!this.auth.loading() && !this.auth.user()) this.leave(); });
+  }
+
+  connect(): void {
+    if (this.db) return;
+    const db = getDatabase(this.firebase.app);
+    this.db = db;
+    this.stopTime = onValue(ref(db, '.info/serverTimeOffset'), snapshot => {
       this.offset = Number(snapshot.val()) || 0;
       this.publish();
       this.schedule();
     });
-    const stopConnection = onValue(ref(this.db, '.info/connected'), snapshot => {
+    this.stopConnection = onValue(ref(db, '.info/connected'), snapshot => {
       this.connected = snapshot.val() === true;
       this.connection.set(this.connected ? 'online' : 'offline');
       if (this.connected) this.tryInvite();
@@ -58,16 +73,16 @@ export class PartyConnection {
       void this.markPresent();
       this.schedule();
     });
-    inject(DestroyRef).onDestroy(() => { stopTime(); stopConnection(); this.leave(); });
-    effect(() => { if (!this.auth.loading() && !this.auth.user()) this.leave(); });
   }
 
   async open(invite: string): Promise<void> {
+    this.connect();
     this.pendingInvite = PARTY_ROOM_CODE.test(invite) ? invite : '';
     this.tryInvite();
   }
 
   create(game: string): void {
+    this.connect();
     void this.enter(async player => {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
         byte.toString(16).padStart(2, '0')).join('');
@@ -77,7 +92,8 @@ export class PartyConnection {
   }
 
   join(input: string): void {
-    const code = input.trim().toLowerCase();
+    this.connect();
+    const code = extractRoomCode(input);
     if (!PARTY_ROOM_CODE.test(code)) { this.message.set('Invalid room code.'); return; }
     void this.enter(async player => {
       const head = await get(this.path(code, 'stream/head'));
@@ -309,6 +325,7 @@ export class PartyConnection {
   }
 
   private path(code: string, child = ''): DatabaseReference {
-    return ref(this.db, `${COLLECTION}/${code}${child ? '/' + child : ''}`);
+    this.connect();
+    return ref(this.db!, `${COLLECTION}/${code}${child ? '/' + child : ''}`);
   }
 }

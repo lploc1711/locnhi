@@ -21,7 +21,7 @@
           }
         },
         "game": {
-          ".validate": "newData.val() === 'couple-questions' || newData.val() === 'puzzle-battle'"
+          ".validate": "newData.val() === 'couple-questions' || newData.val() === 'puzzle-battle' || newData.val() === 'caro' || newData.val() === 'o-an-quan'"
         },
         "guest": {
           ".validate": "newData.hasChildren(['uid','name'])",

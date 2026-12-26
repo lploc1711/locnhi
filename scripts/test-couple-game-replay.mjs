@@ -147,3 +147,144 @@ test('couple questions settings accept up to 20 questions including new categori
   const byId = new Map(bank.map(question => [question.id, question]));
   assert.ok(state.queue.every(id => selected.includes(byId.get(id)?.category)));
 });
+
+test('caro replay handles infinite coords, blockTwoEnds, undo, draw, resign, and rematch rotation', async () => {
+  const caroMeta = { host, guest, game: 'caro' };
+  const playEvt = (uid, rev, round, op, extra = {}) => ({
+    uid, type: 'play', kind: '', prompt: '', round, revision: rev, at: 100,
+    payload: JSON.stringify({ op, ...extra }),
+  });
+  const base = {
+    1: { uid: 'guest', type: 'join', kind: '', prompt: '', round: 1, revision: 0, payload: '{}', at: 100 },
+    2: { uid: 'host', type: 'ready', kind: '', prompt: '', round: 1, revision: 2, payload: '{}', at: 100 },
+    3: { uid: 'guest', type: 'ready', kind: '', prompt: '', round: 1, revision: 3, payload: '{}', at: 100 },
+  };
+
+  // Blocked 5-in-a-row should NOT win under default blockTwoEnds: true
+  const blocked = { ...base };
+  blocked[4] = playEvt('host', 4, 1, 'place', { x: -10, y: -5 }); // X
+  blocked[5] = playEvt('guest', 5, 1, 'place', { x: -11, y: -5 }); // O blocks left
+  blocked[6] = playEvt('host', 6, 1, 'place', { x: -9, y: -5 }); // X
+  blocked[7] = playEvt('guest', 7, 1, 'place', { x: -5, y: -5 }); // O blocks right
+  blocked[8] = playEvt('host', 8, 1, 'place', { x: -8, y: -5 }); // X
+  blocked[9] = playEvt('guest', 9, 1, 'place', { x: 0, y: 1 }); // O
+  blocked[10] = playEvt('host', 10, 1, 'place', { x: -7, y: -5 }); // X
+  blocked[11] = playEvt('guest', 11, 1, 'place', { x: 0, y: 2 }); // O
+  blocked[12] = playEvt('host', 12, 1, 'place', { x: -6, y: -5 }); // X completes blocked 5
+  let rendered = await replay(code, caroMeta, blocked, missing);
+  assert.equal(rendered.room.phase, 'PLAYING');
+  assert.equal(roomView(rendered.room, 0).state.winner, null);
+
+  // Undo request / decline / accept
+  const undoEvents = { ...base };
+  undoEvents[4] = playEvt('host', 4, 1, 'place', { x: 2, y: -3 });
+  undoEvents[5] = playEvt('host', 5, 1, 'undo-request');
+  undoEvents[6] = playEvt('guest', 6, 1, 'undo-decline');
+  undoEvents[7] = playEvt('host', 7, 1, 'undo-request');
+  undoEvents[8] = playEvt('guest', 8, 1, 'undo-accept');
+  rendered = await replay(code, caroMeta, undoEvents, missing);
+  assert.equal(roomView(rendered.room, 0).state.moves.length, 0);
+  assert.equal(roomView(rendered.room, 0).state.turn, 0);
+
+  // Draw offer / decline / accept
+  undoEvents[9] = playEvt('host', 9, 1, 'draw-offer');
+  undoEvents[10] = playEvt('guest', 10, 1, 'draw-decline');
+  undoEvents[11] = playEvt('host', 11, 1, 'draw-offer');
+  undoEvents[12] = playEvt('guest', 12, 1, 'draw-accept');
+  rendered = await replay(code, caroMeta, undoEvents, missing);
+  assert.equal(rendered.room.phase, 'RESULTS');
+  assert.equal(rendered.room.result.winner, -1);
+  assert.equal(rendered.room.result.reason, 'draw-agreed');
+
+  // Rematch alternates first player to seat 1 (guest)
+  undoEvents[13] = { uid: 'host', type: 'rematch', kind: '', prompt: '', round: 1, revision: 13, payload: '{}', at: 100 };
+  undoEvents[14] = { uid: 'guest', type: 'rematch', kind: '', prompt: '', round: 1, revision: 14, payload: '{}', at: 100 };
+  rendered = await replay(code, caroMeta, undoEvents, missing);
+  assert.equal(rendered.room.round, 2);
+  assert.equal(roomView(rendered.room, 1).state.turn, 1);
+
+  // Guest wins on diagonal in round 2
+  undoEvents[15] = playEvt('guest', 15, 2, 'place', { x: 100, y: -100 });
+  undoEvents[16] = playEvt('host', 16, 2, 'place', { x: 0, y: 0 });
+  undoEvents[17] = playEvt('guest', 17, 2, 'place', { x: 101, y: -101 });
+  undoEvents[18] = playEvt('host', 18, 2, 'place', { x: 0, y: 1 });
+  undoEvents[19] = playEvt('guest', 19, 2, 'place', { x: 102, y: -102 });
+  undoEvents[20] = playEvt('host', 20, 2, 'place', { x: 0, y: 2 });
+  undoEvents[21] = playEvt('guest', 21, 2, 'place', { x: 103, y: -103 });
+  undoEvents[22] = playEvt('host', 22, 2, 'place', { x: 0, y: 3 });
+  undoEvents[23] = playEvt('guest', 23, 2, 'place', { x: 104, y: -104 });
+  rendered = await replay(code, caroMeta, undoEvents, missing);
+  assert.equal(rendered.room.phase, 'RESULTS');
+  assert.equal(rendered.room.result.winner, 1);
+  assert.equal(rendered.room.result.winLine.length, 5);
+
+  // Configure freestyle (blockTwoEnds: false) allows blocked 5 to win
+  const free = { ...base };
+  free[2] = { uid: 'host', type: 'configure', kind: '', prompt: '', round: 1, revision: 2, payload: JSON.stringify({ blockTwoEnds: false }), at: 100 };
+  free[3] = { uid: 'host', type: 'ready', kind: '', prompt: '', round: 2, revision: 3, payload: '{}', at: 100 };
+  free[4] = { uid: 'guest', type: 'ready', kind: '', prompt: '', round: 2, revision: 4, payload: '{}', at: 100 };
+  free[5] = playEvt('guest', 5, 2, 'place', { x: 0, y: 0 });
+  free[6] = playEvt('host', 6, 2, 'place', { x: -1, y: 0 });
+  free[7] = playEvt('guest', 7, 2, 'place', { x: 1, y: 0 });
+  free[8] = playEvt('host', 8, 2, 'place', { x: 5, y: 0 });
+  free[9] = playEvt('guest', 9, 2, 'place', { x: 2, y: 0 });
+  free[10] = playEvt('host', 10, 2, 'place', { x: 10, y: 10 });
+  free[11] = playEvt('guest', 11, 2, 'place', { x: 3, y: 0 });
+  free[12] = playEvt('host', 12, 2, 'place', { x: 10, y: 11 });
+  free[13] = playEvt('guest', 13, 2, 'place', { x: 4, y: 0 });
+  rendered = await replay(code, caroMeta, free, missing);
+  assert.equal(rendered.room.phase, 'RESULTS');
+  assert.equal(rendered.room.result.winner, 1);
+
+  // Resign
+  const resignEvents = { ...base, 4: playEvt('host', 4, 1, 'resign') };
+  rendered = await replay(code, caroMeta, resignEvents, missing);
+  assert.equal(rendered.room.phase, 'RESULTS');
+  assert.equal(rendered.room.result.winner, 1);
+  assert.equal(rendered.room.result.reason, 'resign');
+});
+
+test('o-an-quan replay enforces turns, seq, sowing, resign, and rematch rotation', async () => {
+  const oaqMeta = { host, guest, game: 'o-an-quan' };
+  const playEvt = (uid, rev, round, op, extra = {}) => ({
+    uid, type: 'play', kind: '', prompt: '', round, revision: rev, at: 100,
+    payload: JSON.stringify({ op, ...extra }),
+  });
+  const events = {
+    1: { uid: 'guest', type: 'join', kind: '', prompt: '', round: 1, revision: 0, payload: '{}', at: 100 },
+    2: { uid: 'host', type: 'ready', kind: '', prompt: '', round: 1, revision: 2, payload: '{}', at: 100 },
+    3: { uid: 'guest', type: 'ready', kind: '', prompt: '', round: 1, revision: 3, payload: '{}', at: 100 },
+    // Guest cannot move first in round 1 (rejected, revision stays 4)
+    4: playEvt('guest', 4, 1, 'sow', { pit: 6, direction: 'right', seq: 0 }),
+    // Host moves pit 2 right (accepted, revision 4 -> 5)
+    5: playEvt('host', 4, 1, 'sow', { pit: 2, direction: 'right', seq: 0 }),
+    // Duplicate seq 0 is rejected (revision stays 5)
+    6: playEvt('guest', 5, 1, 'sow', { pit: 6, direction: 'left', seq: 0 }),
+  };
+
+  let rendered = await replay(code, oaqMeta, events, missing);
+  const view = roomView(rendered.room, 0);
+  assert.equal(view.state.moveSeq, 1);
+  assert.equal(view.state.game.currentPlayer, 2);
+  assert.equal(view.state.game.pits[5].quan, 1);
+  assert.equal(view.state.game.scores[1].debt, 0);
+  assert.ok(view.state.lastMove);
+  assert.equal(view.state.lastMove.pit, 2);
+  assert.equal(view.state.lastMove.direction, 'right');
+  assert.equal(view.state.lastMove.beforeState.pits[2].small, 5);
+
+  // Guest plays legal move seq 1 (revision 5 -> 6), then host resigns (6 -> 7)
+  events[7] = playEvt('guest', 5, 1, 'sow', { pit: 6, direction: 'left', seq: 1 });
+  events[8] = playEvt('host', 6, 1, 'resign');
+  rendered = await replay(code, oaqMeta, events, missing);
+  assert.equal(rendered.room.phase, 'RESULTS');
+  assert.equal(rendered.room.result.winner, 1);
+  assert.equal(rendered.room.result.reason, 'resign');
+
+  // Rematch alternates first player to P2 (seat 1 / guest)
+  events[9] = { uid: 'host', type: 'rematch', kind: '', prompt: '', round: 1, revision: 7, payload: '{}', at: 100 };
+  events[10] = { uid: 'guest', type: 'rematch', kind: '', prompt: '', round: 1, revision: 8, payload: '{}', at: 100 };
+  rendered = await replay(code, oaqMeta, events, missing);
+  assert.equal(rendered.room.round, 2);
+  assert.equal(roomView(rendered.room, 1).state.game.currentPlayer, 2);
+});

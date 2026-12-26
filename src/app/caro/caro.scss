@@ -223,3 +223,15 @@ h1 {
     order: -1;
   }
 }
+
+.online-wrap { margin-bottom: 12px; }
+.rule-setting { padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px dashed #e2bfd1; font-size: 0.88rem; }
+.rule-toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.request-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 12px; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px;
+  background: #fff5d8; border: 1px solid #ecc96e; color: #6b4306; font-weight: 600; font-size: 0.88rem;
+}
+.req-btns, .couple-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.couple-bar { justify-content: center; margin-top: 10px; }
+.confirm-text { font-size: 0.88rem; font-weight: 700; color: #8c2017; }

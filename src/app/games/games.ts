@@ -48,7 +48,7 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
           <span class="oaq-icon" aria-hidden="true">🪨</span>
           <span class="game-copy">
             <strong>Ô Ăn Quan</strong>
-            <span>Trò chơi dân gian rải quân, ăn chuỗi và đấu trí cùng AI hoặc 2 người.</span>
+            <span>Trò chơi dân gian rải quân, ăn chuỗi — chơi online 2 người cùng người ấy hoặc đấu AI.</span>
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>
@@ -58,7 +58,7 @@ import { MemberLayout } from '../shared/member-layout/member-layout';
           </span>
           <span class="game-copy">
             <strong>Caro Infinite Zone</strong>
-            <span>Cờ caro trên bàn cờ vô cực, kéo thả tự do và đấu trí cùng AI hoặc 2 người.</span>
+            <span>Cờ caro trên bàn cờ vô cực — tạo phòng riêng chơi online cùng người ấy hoặc đấu AI.</span>
             <span class="launch">Chơi ngay <span aria-hidden="true">→</span></span>
           </span>
         </a>

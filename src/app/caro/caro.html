@@ -5,6 +5,9 @@
         <a class="back-link" routerLink="/games">← Kho trò chơi</a>
         <div class="controls">
           <div class="seg" role="group" aria-label="Chế độ chơi">
+            <button type="button" [class.active]="mode() === 'online'" (click)="setMode('online')">
+              Online 2P
+            </button>
             <button type="button" [class.active]="mode() === 'ai'" (click)="setMode('ai')">
               1 Người (vs AI)
             </button>
@@ -39,22 +42,24 @@
             </div>
           }
 
-          <div class="seg" role="group" aria-label="Luật chặn hai đầu">
-            <button
-              type="button"
-              [class.active]="ruleMode() === 'blocked-ends'"
-              (click)="setRuleMode('blocked-ends')"
-            >
-              Chặn 2 đầu
-            </button>
-            <button
-              type="button"
-              [class.active]="ruleMode() === 'freestyle'"
-              (click)="setRuleMode('freestyle')"
-            >
-              Tự do
-            </button>
-          </div>
+          @if (mode() !== 'online') {
+            <div class="seg" role="group" aria-label="Luật chặn hai đầu">
+              <button
+                type="button"
+                [class.active]="ruleMode() === 'blocked-ends'"
+                (click)="setRuleMode('blocked-ends')"
+              >
+                Chặn 2 đầu
+              </button>
+              <button
+                type="button"
+                [class.active]="ruleMode() === 'freestyle'"
+                (click)="setRuleMode('freestyle')"
+              >
+                Tự do
+              </button>
+            </div>
+          }
         </div>
       </div>
 
@@ -70,60 +75,143 @@
           >
             {{ confirmPlacement() ? '✓ Xác nhận đặt' : 'Đặt 1 chạm' }}
           </button>
-          <button type="button" class="ctrl-btn" [disabled]="!canUndo()" (click)="undo()">
-            ↶ Đi lại
-          </button>
+          @if (mode() !== 'online') {
+            <button type="button" class="ctrl-btn" [disabled]="!canUndo()" (click)="undo()">
+              ↶ Đi lại
+            </button>
+          }
           <button type="button" class="ctrl-btn" (click)="sound.toggleMute()">
             {{ sound.muted() ? '🔇 Tắt tiếng' : '🔊 Âm thanh' }}
           </button>
           <button type="button" class="ctrl-btn" (click)="toggleRules()">📖 Luật chơi</button>
-          <button type="button" class="ctrl-btn primary" (click)="newGame()">↻ Ván mới</button>
+          @if (mode() !== 'online') {
+            <button type="button" class="ctrl-btn primary" (click)="newGame()">↻ Ván mới</button>
+          }
         </div>
       </div>
     </header>
 
-    <section class="hud" aria-label="Thông tin trận đấu">
-      <div class="score-card x-card" [class.turn]="!state().winner && state().currentTurn === 'X'">
-        <span class="mark mark-x" aria-hidden="true">✕</span>
-        <div class="card-copy">
-          <strong>{{ p1Label() }}</strong>
-          <span>{{ xCount() }} quân · Thắng: {{ seriesScore().X }}</span>
+    @if (mode() === 'online') {
+      <div class="online-wrap">
+        <app-online-room-panel
+          [room]="onlineRoom()"
+          [status]="connection.status()"
+          [error]="connection.error()"
+          expectedGame="caro"
+          gameTitle="Caro Infinite Zone"
+          invitePath="/games/caro"
+          theme="rose"
+          subtitle="Tạo phòng riêng và gửi liên kết cho người ấy để cùng đấu Caro vô cực trực tuyến!"
+          readyHint="Cả hai cùng bấm Sẵn sàng để bắt đầu. Ván sau sẽ đổi lượt đi trước."
+          (createRoom)="createOnlineRoom()"
+          (joinRoom)="joinOnlineRoom($event)"
+          (readyClick)="connection.command('ready')"
+          (rematchClick)="connection.command('rematch')"
+          (leaveRoom)="leaveOnlineRoom()"
+        >
+          <div room-settings class="rule-setting">
+            @if (onlineRoom()?.seat === 0) {
+              <label class="rule-toggle">
+                <input
+                  type="checkbox"
+                  [checked]="onlineSettings().blockTwoEnds"
+                  [disabled]="!online()"
+                  (change)="setOnlineBlockTwoEnds($any($event.target).checked)"
+                />
+                <span>Áp dụng luật <strong>Chặn 2 đầu</strong> (bỏ chọn = Tự do)</span>
+              </label>
+            } @else {
+              <span>Luật hiện tại: <strong>{{ onlineSettings().blockTwoEnds ? 'Chặn 2 đầu' : 'Tự do' }}</strong></span>
+            }
+          </div>
+        </app-online-room-panel>
+      </div>
+    }
+
+    @if (showBoard()) {
+      <section class="hud" aria-label="Thông tin trận đấu">
+        <div class="score-card x-card" [class.turn]="!activeState().winner && (mode() !== 'online' || onlineState()?.stage === 'playing') && activeState().currentTurn === 'X'">
+          <span class="mark mark-x" aria-hidden="true">✕</span>
+          <div class="card-copy">
+            <strong>{{ p1Label() }}</strong>
+            <span>{{ xCount() }} quân · Thắng: {{ seriesScore().X }}</span>
+          </div>
         </div>
-      </div>
 
-      <div class="status-banner" role="status" aria-live="polite">
-        {{ statusMessage() }}
-      </div>
-
-      <div class="score-card o-card" [class.turn]="!state().winner && state().currentTurn === 'O'">
-        <span class="mark mark-o" aria-hidden="true">○</span>
-        <div class="card-copy">
-          <strong>{{ p2Label() }}</strong>
-          <span>{{ oCount() }} quân · Thắng: {{ seriesScore().O }}</span>
+        <div class="status-banner" role="status" aria-live="polite">
+          {{ statusMessage() }}
         </div>
-      </div>
-    </section>
 
-    <app-caro-board
-      [state]="state()"
-      [interactive]="isHumanTurn()"
-      [confirmPlacement]="confirmPlacement()"
-      (placeMove)="onPlaceMove($event)"
-    />
-
-    @if (state().winner) {
-      <section class="gameover-card" role="region" aria-label="Kết quả ván đấu">
-        <h2>{{ winnerBanner() }}</h2>
-        <p>
-          Tỉ số loạt đấu: {{ p1Label() }} ({{ seriesScore().X }}) — {{ p2Label() }} ({{
-            seriesScore().O
-          }}) · {{ state().moves.length }} nước đi
-        </p>
-        <div class="go-actions">
-          <button type="button" class="ctrl-btn" (click)="undo()">↶ Đi lại nước cuối</button>
-          <button type="button" class="ctrl-btn primary" (click)="newGame()">Chơi ván mới</button>
+        <div class="score-card o-card" [class.turn]="!activeState().winner && (mode() !== 'online' || onlineState()?.stage === 'playing') && activeState().currentTurn === 'O'">
+          <span class="mark mark-o" aria-hidden="true">○</span>
+          <div class="card-copy">
+            <strong>{{ p2Label() }}</strong>
+            <span>{{ oCount() }} quân · Thắng: {{ seriesScore().O }}</span>
+          </div>
         </div>
       </section>
+
+      @if (mode() === 'online' && incomingUndo()) {
+        <div class="request-banner" role="alert">
+          <span>Người ấy xin đi lại nước vừa rồi.</span>
+          <div class="req-btns">
+            <button type="button" class="ctrl-btn primary" (click)="sendOp('undo-accept')">Đồng ý</button>
+            <button type="button" class="ctrl-btn" (click)="sendOp('undo-decline')">Từ chối</button>
+          </div>
+        </div>
+      }
+
+      @if (mode() === 'online' && incomingDraw()) {
+        <div class="request-banner" role="alert">
+          <span>Người ấy đề nghị hòa ván này.</span>
+          <div class="req-btns">
+            <button type="button" class="ctrl-btn primary" (click)="sendOp('draw-accept')">Đồng ý</button>
+            <button type="button" class="ctrl-btn" (click)="sendOp('draw-decline')">Chơi tiếp</button>
+          </div>
+        </div>
+      }
+
+      <app-caro-board
+        [state]="activeState()"
+        [interactive]="isHumanTurn()"
+        [confirmPlacement]="confirmPlacement()"
+        (placeMove)="onPlaceMove($event)"
+      />
+
+      @if (mode() === 'online' && onlineState()?.stage === 'playing') {
+        <div class="couple-bar">
+          @if (confirmResign()) {
+            <span class="confirm-text">Đầu hàng ván này?</span>
+            <button type="button" class="ctrl-btn primary" (click)="sendOp('resign')">Xác nhận</button>
+            <button type="button" class="ctrl-btn" (click)="confirmResign.set(false)">Hủy</button>
+          } @else {
+            <button type="button" class="ctrl-btn" [disabled]="!canRequestUndo()" (click)="sendOp('undo-request')">
+              {{ onlineState()?.undoRequest === onlineRoom()?.seat ? 'Đã xin đi lại…' : 'Xin đi lại' }}
+            </button>
+            <button type="button" class="ctrl-btn" [disabled]="!canOfferDraw()" (click)="sendOp('draw-offer')">
+              {{ onlineState()?.drawOffer === onlineRoom()?.seat ? 'Đã đề nghị hòa…' : 'Xin hòa' }}
+            </button>
+            <button type="button" class="ctrl-btn" [disabled]="!online()" (click)="confirmResign.set(true)">
+              Đầu hàng
+            </button>
+          }
+        </div>
+      }
+
+      @if (mode() !== 'online' && state().winner) {
+        <section class="gameover-card" role="region" aria-label="Kết quả ván đấu">
+          <h2>{{ winnerBanner() }}</h2>
+          <p>
+            Tỉ số loạt đấu: {{ p1Label() }} ({{ seriesScore().X }}) — {{ p2Label() }} ({{
+              seriesScore().O
+            }}) · {{ state().moves.length }} nước đi
+          </p>
+          <div class="go-actions">
+            <button type="button" class="ctrl-btn" (click)="undo()">↶ Đi lại nước cuối</button>
+            <button type="button" class="ctrl-btn primary" (click)="newGame()">Chơi ván mới</button>
+          </div>
+        </section>
+      }
     }
 
     @if (showRules()) {
